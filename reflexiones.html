@@ -70,12 +70,6 @@
         }
         .art { height: 130px; display: flex; align-items: center; justify-content: center; }
         .art svg { width: 220px; height: 130px; }
-        .theme-tag {
-            display: inline-block; background: var(--violet); color: #fff;
-            padding: 4px 10px; border-radius: 4px;
-            font-size: 0.65rem; font-family: sans-serif; font-weight: bold;
-            text-transform: uppercase; letter-spacing: 1px; margin-top: 0.5rem;
-        }
         blockquote {
             margin: 1.4rem 0 0.6rem; font-size: 1.55rem; line-height: 1.4;
             color: #fff; white-space: pre-line; font-weight: 400;
@@ -89,11 +83,20 @@
         .reflection strong { color: var(--gold); font-weight: bold; }
         .counter {
             font-family: sans-serif; font-size: 0.75rem; color: var(--muted);
-            letter-spacing: 2px; text-transform: uppercase; margin-top: 1.4rem;
+            letter-spacing: 2px; text-transform: uppercase; margin: 1.6rem 0 1.25rem;
         }
         .controls {
             display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;
             margin-top: 1.25rem;
+        }
+        .controls.nav-row { flex-wrap: nowrap; gap: 0.5rem; }
+        .controls.nav-row button.nav {
+            padding: 0.55rem 0.5rem; font-size: 0.82rem; white-space: nowrap;
+            flex: 1 1 0; min-width: 0;
+        }
+        @media (max-width: 380px) {
+            .controls.nav-row { gap: 0.4rem; }
+            .controls.nav-row button.nav { font-size: 0.75rem; padding: 0.5rem 0.35rem; }
         }
         button.nav {
             background: transparent; color: #fff; border: 2px solid #fff;
@@ -104,13 +107,6 @@
         button.nav:hover { background: #fff; color: var(--card); }
         button.nav.gold { border-color: var(--gold); color: var(--gold); }
         button.nav.gold:hover { background: var(--gold); color: #121212; }
-        .resources { width: 100%; max-width: 760px; margin-top: 3rem; }
-        .resources h2 { color: #fff; font-size: 1.6rem; text-align: center; margin-bottom: 0.25rem; }
-        .resources .sub {
-            font-family: sans-serif; font-size: 0.9rem; color: var(--muted);
-            text-align: center; font-style: italic; margin: 0 0 1.5rem;
-        }
-
         .themes { max-width: 760px; margin: 3rem auto 0; text-align: center; }
         .themes h2 { color: var(--gold); font-size: 1.4rem; margin: 0 0 0.4rem; }
         .themes .sub { font-family: sans-serif; font-size: 0.9rem; color: var(--muted); margin: 0 0 1.25rem; }
@@ -119,9 +115,15 @@
         footer .foot-title em { color: var(--gold); font-style: normal; }
         footer .foot-intro { font-family: sans-serif; font-size: 0.85rem; color: var(--muted); font-style: italic; line-height: 1.6; margin: 0; }
 
-        .share-row { margin-top: 0.75rem; }
-        .nav.share { border-color: #25d366; color: #25d366; }
-        .nav.share:hover { background: #25d366; color: #121212; }
+        /* Enlace de compartir: texto discreto, sin ningún estilo de botón */
+        .share-line { margin: 0.9rem 0 0; text-align: center; }
+        a.share-link {
+            font-family: sans-serif; font-size: 0.85rem; color: var(--muted);
+            text-decoration: underline; background: none; border: none;
+            padding: 0; border-radius: 0; box-shadow: none; cursor: pointer;
+        }
+        a.share-link:hover { color: var(--gold); }
+        a.share-link svg { width: 0.85em; height: 0.85em; vertical-align: -0.12em; margin-right: 0.35em; }
         .quote-res { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid #3a4552; text-align: left; }
         .quote-res h3 { font-family: sans-serif; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin: 0 0 0.6rem; }
         .quote-res ul { list-style: none; padding: 0; margin: 0; font-family: sans-serif; font-size: 0.9rem; line-height: 1.7; color: #c7cfd8; }
@@ -130,17 +132,6 @@
         .quote-res a { color: var(--gold); text-decoration: none; }
         .quote-res a:hover { text-decoration: underline; }
 
-        .res-index { list-style: none; padding: 0; margin: 0; font-family: sans-serif; font-size: 0.9rem; line-height: 1.9; color: #c7cfd8; text-align: left; }
-        .res-index li::before { content: "✦ "; color: var(--gold); }
-        .res-index a { color: var(--gold); text-decoration: none; }
-        .res-index a:hover { text-decoration: underline; }
-        .res-index .kind, .quote-res .kind { font-size: 0.75rem; color: var(--muted); }
-        .res-theme { margin-bottom: 1.5rem; }
-        .res-theme h3 { color: var(--gold); font-size: 1.15rem; margin: 0 0 0.5rem; }
-        .res-theme ul { list-style: none; padding: 0; margin: 0; font-family: sans-serif; font-size: 0.9rem; line-height: 1.9; color: #c7cfd8; }
-        .res-theme li::before { content: "✦ "; color: var(--gold); }
-        .res-theme a { color: var(--gold); text-decoration: none; }
-        .res-theme a:hover { text-decoration: underline; }
         footer {
             margin-top: 3rem; font-size: 0.75rem; color: #4b5563;
             text-align: center; max-width: 520px; line-height: 1.6;
@@ -157,25 +148,16 @@
         <blockquote id="quote"></blockquote>
         <p class="by" id="by"></p>
         <p class="reflection" id="reflection"></p>
-        <div class="quote-res" id="quoteRes"></div>
-        <div><span class="theme-tag" id="themeTag"></span></div>
+        <div class="controls nav-row">
+            <button class="nav" id="prevBtn" type="button">‹ Anterior</button>
+            <button class="nav gold" id="randomBtn" type="button">🎲 Al azar</button>
+            <button class="nav" id="nextBtn" type="button">Siguiente ›</button>
+        </div>
+        <p class="share-line"><a class="share-link" id="shareBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</a></p>
         <div class="counter" id="counter"></div>
-        <div class="controls">
-            <button class="nav" id="prevBtn" type="button">← Anterior</button>
-            <button class="nav gold" id="randomBtn" type="button">Frase al azar</button>
-            <button class="nav" id="nextBtn" type="button">Siguiente →</button>
-        </div>
-        <div class="controls share-row">
-            <button class="nav share" id="shareBtn" type="button">Compartir por WhatsApp</button>
-        </div>
+        <div class="quote-res" id="quoteRes"></div>
     </div>
 </main>
-
-<section class="resources" id="resources">
-    <h2>Para seguir tirando del hilo</h2>
-    <p class="sub">Todos los recursos de todas las frases, en un solo índice.</p>
-    <div id="resList"></div>
-</section>
 
 <section class="themes" id="themes">
     <h2>Grupos de frases</h2>
@@ -381,7 +363,7 @@ const QUOTES = [
 {t:"cambio", q:"no tengo tiempo para cosas que no tienen alma", b:"Charles Bukowski", r:"<strong>No tengo tiempo para cosas que no tienen alma.</strong> El tiempo es lo único que no vuelve, y gastarlo en lo que no tiene alma es regalarlo. Elegir con alma es elegir con el cuerpo entero. ¿Qué cosa sin alma llevas atendiendo como si fuera urgente?", s:[["The Pleasures of the Damned: Selected Poems 1951–1993","Charles Bukowski",null,"relacionado",0],["Factótum","Charles Bukowski",null,"relacionado",0]]},
 {t:"atencion", q:"En la presencia se encuentra la esencia", b:null, r:"<strong>En la presencia se encuentra la esencia.</strong> No en el pasado ni en el futuro: en estar aquí, ahora, entero. La esencia no se busca; se encuentra estando. ¿Estás presente ahora mismo, o estás en otro lado?", s:[["El poder del ahora","Eckhart Tolle",null,"relacionado",0],["Donde quiera que vayas, ahí estás","Jon Kabat-Zinn",null,"relacionado",0],["Stop Letting Your Mind Control You: The Secret Power of Presence","Eckhart Tolle (canal oficial Eckhart Tolle)","https://www.youtube.com/watch?v=7qVRdWy0D0c","video",0]]},
 {t:"musica", q:"Stop quoting me!", b:null, r:"<strong>¡Deja de citarme!</strong> Después de tantas citas, la mejor es la que dice basta: deja de citar y vive. ¿Qué frase de todas estas dejarías de citar para empezar a vivirla?", s:[["Lennon-isms","John Lennon",null,"relacionado",0],["John Lennon: In His Own Words","Ken Lawrence",null,"relacionado",0]]}
-];;;;;
+];
 
 
 const WIKI = {
@@ -412,16 +394,16 @@ function show(i) {
     const art = document.getElementById("art");
     art.innerHTML = SVG[item.t].split("VAR").join(accentVar(idx));
     art.style.setProperty("--acc", accentVar(idx));
-    document.getElementById("themeTag").textContent = theme.label;
     document.getElementById("quote").textContent = "\u201C" + item.q + "\u201D";
     currentShareText = "\u201C" + item.q + "\u201D" + (item.b ? " \u2014 " + item.b : "");
+    document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent(currentShareText + "\n" + PAGE_URL);
     document.getElementById("by").textContent = item.b ? "\u2014 " + item.b : "";
     document.getElementById("reflection").innerHTML = item.r;
     const resBox = document.getElementById("quoteRes");
     resBox.innerHTML = "";
     if (item.s && item.s.length) {
         const h = document.createElement("h3");
-        h.textContent = "Para seguir tirando del hilo";
+        h.textContent = "Fuentes";
         resBox.appendChild(h);
         const ul = document.createElement("ul");
         item.s.forEach(function (r) {
@@ -460,7 +442,7 @@ function show(i) {
         resBox.appendChild(ul);
     }
     const globalPos = QUOTES.indexOf(item) + 1;
-    document.getElementById("counter").textContent = "Frase " + globalPos + " de " + QUOTES.length + (filter === "all" ? "" : " · " + theme.label);
+    document.getElementById("counter").textContent = "Frase " + globalPos + " de " + QUOTES.length + " · " + theme.label;
 }
 
 function applyFilter(key) {
@@ -493,68 +475,17 @@ function buildChips() {
     });
 }
 
-function buildResources() {
-    const wrap = document.getElementById("resList");
-    const seen = {};
-    const entries = [];
-    QUOTES.forEach(function (q, qi) {
-        (q.s || []).forEach(function (r) {
-            const key = r[0] + " | " + r[1];
-            if (!seen[key]) { seen[key] = { title: r[0], author: r[1], url: r[2], kind: r[3], iconia: r[4], quotes: [] }; entries.push(seen[key]); }
-            seen[key].quotes.push(qi + 1);
-        });
-    });
-    entries.sort(function (a, b) {
-        return a.author.localeCompare(b.author, "es") || a.title.localeCompare(b.title, "es");
-    });
-    const p = document.createElement("p");
-    p.className = "sub";
-    p.textContent = entries.length + " recursos en total (libros y vídeos), cada uno ligado a su frase. Los marcados como «en tu Iconia» están en tu carpeta de Drive.";
-    wrap.appendChild(p);
-    const ul = document.createElement("ul");
-    ul.className = "res-index";
-    entries.forEach(function (e) {
-        const li = document.createElement("li");
-        const em = document.createElement("em");
-        em.textContent = e.title;
-        li.appendChild(em);
-        li.appendChild(document.createTextNode(" — " + e.author + " · frase" + (e.quotes.length > 1 ? "s " : " ") + e.quotes.join(", ")));
-        if (e.iconia === 1) {
-            const k = document.createElement("span");
-            k.className = "kind";
-            k.textContent = " · en tu Iconia";
-            li.appendChild(k);
-        } else if (e.kind === "video") {
-            const k = document.createElement("span");
-            k.className = "kind";
-            k.textContent = " · vídeo";
-            li.appendChild(k);
-        }
-        if (e.url) {
-            const a = document.createElement("a");
-            a.href = e.url;
-            a.target = "_blank";
-            a.rel = "noopener";
-            a.textContent = e.iconia === 1 ? " (leer en Drive)" : (e.kind === "video" ? " (ver vídeo)" : " (más info)");
-            li.appendChild(a);
-        }
-        ul.appendChild(li);
-    });
-    wrap.appendChild(ul);
-}
-
 
 const PAGE_URL = "https://oskywalker2.github.io/seapartagenero/reflexiones.html";
 let currentShareText = "";
 let currentShareTitle = "Reflexiones — Se Aparta Género";
 
-function shareCurrent() {
-    const url = "https://wa.me/?text=" + encodeURIComponent(currentShareText + "\n" + PAGE_URL);
+function shareCurrent(e) {
     if (navigator.share) {
+        if (e) e.preventDefault();
         navigator.share({ title: currentShareTitle, text: currentShareText, url: PAGE_URL }).catch(function () {});
-    } else {
-        window.open(url, "_blank");
     }
+    /* Sin navigator.share, el enlace <a> abre wa.me con la frase (href actualizado en show()). */
 }
 document.getElementById("shareBtn").onclick = shareCurrent;
 document.getElementById("prevBtn").onclick = function () { show(idx - 1); };
@@ -571,7 +502,6 @@ document.addEventListener("keydown", function (e) {
 });
 
 buildChips();
-buildResources();
 show(0);
 </script>
 
