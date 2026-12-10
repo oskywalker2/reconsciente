@@ -42,11 +42,10 @@
             font-family: sans-serif;
             font-size: 0.95rem;
             color: #85929e;
-            font-style: italic;
             margin: 1rem 0 2.5rem;
             line-height: 1.6;
         }
-        .map {
+        .grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
             gap: 1.25rem;
@@ -62,9 +61,8 @@
             box-shadow: 0 20px 50px rgba(0,0,0,0.6);
             transition: transform 0.25s, box-shadow 0.25s;
             display: block;
-            position: relative;
         }
-        a.card:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 30px 60px rgba(0,0,0,0.8); }
+        a.card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px rgba(0,0,0,0.8); }
         .card .glyph { font-size: 3rem; line-height: 1; }
         .card h2 { color: #fff; font-size: 1.5rem; margin: 1rem 0 0.4rem; }
         .card p {
@@ -108,30 +106,37 @@
 <body>
 
 <header>
-    <div class="eyebrow">Un rincón para apartarse del género</div>
+    <div class="eyebrow">Una colección de proyectos</div>
     <h1>Se Aparta <em>Género</em></h1>
-    <p class="intro">Esto es un aparte. Un sitio para jugar con las frases que decimos sin decir nada, y con todo lo que vaya llegando. Elige por dónde empezar; el resto, vamos viendo.</p>
+    <p class="intro">Un cajón de sastre para proyectos diferentes. Cada uno tiene su propio rincón; este es el mapa para encontrarlos todos.</p>
 </header>
 
-<main class="map">
+<main class="grid">
     <a class="card" href="frasesvacias.html">
         <div class="glyph">🔮</div>
         <h2>El Oráculo de la Nada</h2>
         <p>Inventario de frases vacías. Pulsa el botón y el vacío te contestará con una pullita. 173 frases, cero sabiduría garantizada.</p>
         <span class="tag gold">Ya disponible</span>
         <br><br>
-        <span class="cta">Consultar al vacío →</span>
+        <span class="cta">Entrar →</span>
     </a>
 
     <div class="card soon">
-        <div class="glyph">🗺️</div>
-        <h2>Próxima parada</h2>
-        <p>Por aquí aparecerá la siguiente página en cuanto esté lista. De momento, el mapa solo tiene un destino, pero el viaje promete.</p>
+        <div class="glyph">✦</div>
+        <h2>Reflexiones</h2>
+        <p>Frases para pararse a pensar, agrupadas por temas, cada una con su imagen y su reflexión. Y libros para seguir tirando del hilo.</p>
+        <span class="tag">Muy pronto</span>
+    </div>
+
+    <div class="card soon">
+        <div class="glyph">○</div>
+        <h2>Próximo proyecto</h2>
+        <p>Este rincón está esperando su proyecto. Cuando llegue, aparecerá aquí.</p>
         <span class="tag">En el horno</span>
     </div>
 </main>
 
-<footer>No nos hacemos responsables de posibles usos de este sitio para dinamizar conversaciones aburridas, ni de las frases vacías que puedas reconocer como propias.</footer>
+<footer>Se aparta género: un sitio para apartarse un rato y mirar las cosas desde otro lado.</footer>
 
 </body>
 </html>
