@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Cumplida — Reconsciente</title>
+    <meta name="theme-color" content="#121212">
+    <meta name="description" content="Un lugar claro y humano para reconciliarse con la muerte y saber qué hacer en cada momento, sin que nadie te venda nada.">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+    <link rel="manifest" href="manifest.webmanifest">
+    <style>
+        :root {
+            --gold: #fbc531;
+            --bg: #121212;
+            --card: #2c343e;
+            --violet: #4834d4;
+            --muted: #85929e;
+            --ink: #e0e0e0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Georgia', serif;
+            background: var(--bg);
+            color: var(--ink);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2.5rem 1rem 3rem;
+        }
+        a { color: var(--gold); }
+        header { text-align: center; max-width: 680px; }
+        .eyebrow {
+            font-family: sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .eyebrow a { color: var(--muted); text-decoration: none; }
+        .eyebrow a:hover { color: var(--gold); }
+        h1 { color: #fff; font-size: 2.6rem; margin: 0.5rem 0 0; line-height: 1.05; }
+        h1 em { color: var(--gold); font-style: normal; }
+        .intro {
+            font-family: sans-serif;
+            font-size: 0.95rem;
+            color: var(--muted);
+            font-style: italic;
+            margin: 1rem 0 2rem;
+            line-height: 1.6;
+        }
+        main { width: 100%; max-width: 760px; }
+        h2 {
+            font-family: sans-serif;
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 0 0 0.4rem;
+        }
+        .block-note {
+            font-family: sans-serif;
+            font-size: 0.9rem;
+            color: var(--muted);
+            line-height: 1.6;
+            margin: 0 0 1.5rem;
+        }
+
+        /* Checklist del recorrido */
+        .checklist {
+            background: var(--card);
+            border-radius: 28px;
+            padding: 1.75rem 1.75rem 1.25rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            margin-bottom: 2.5rem;
+        }
+        .checklist h2 { color: #fff; }
+        .checklist .progress {
+            font-family: sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin: 0.35rem 0 1.1rem;
+        }
+        .checklist ol { list-style: none; margin: 0; padding: 0; }
+        .checklist li { border-top: 1px solid #4b5563; }
+        .checklist li:first-child { border-top: none; }
+        .checklist label {
+            display: flex;
+            gap: 0.85rem;
+            align-items: flex-start;
+            padding: 0.8rem 0;
+            cursor: pointer;
+            font-family: sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .checklist input {
+            appearance: none;
+            flex: 0 0 auto;
+            width: 22px; height: 22px;
+            margin-top: 1px;
+            border: 2px solid var(--gold);
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+        }
+        .checklist input:checked { background: var(--gold); }
+        .checklist input:checked::after {
+            content: "✓";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #121212;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .checklist label.done span { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(251,197,49,0.6); }
+        .checklist .n {
+            color: var(--gold);
+            font-weight: bold;
+            margin-right: 0.2rem;
+        }
+        .checklist .part {
+            display: block;
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Bloques */
+        .block {
+            border-radius: 28px;
+            padding: 1.75rem 1.5rem 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+        .block-one {
+            background: rgba(72,52,212,0.14);
+            border: 1px solid rgba(72,52,212,0.55);
+        }
+        .block-one h2 { color: #c9b8ff; }
+        .block-two {
+            background: rgba(251,197,49,0.07);
+            border: 1px solid rgba(251,197,49,0.45);
+        }
+        .block-two h2 { color: var(--gold); }
+
+        /* Capítulos */
+        .chapter {
+            background: var(--card);
+            border-radius: 22px;
+            padding: 1.5rem 1.5rem 1.25rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+        }
+        .chapter summary {
+            color: #fff;
+            font-size: 1.35rem;
+            font-weight: normal;
+            margin: 0 0 0.6rem;
+            line-height: 1.3;
+        }
+        .chapter summary .num { color: var(--gold); font-family: sans-serif; font-size: 0.85rem; letter-spacing: 2px; display: block; margin-bottom: 0.25rem; }
+        .chapter summary { cursor: pointer; list-style: none; }
+        .chapter summary::-webkit-details-marker { display: none; }
+        .chapter summary::after {
+            content: "+";
+            float: right;
+            color: var(--gold);
+            font-family: sans-serif;
+            font-size: 1.5rem;
+            line-height: 1;
+            margin-left: 0.75rem;
+        }
+        details.chapter[open ] summary::after { content: "\2212"; }
+        .chapter p {
+            font-family: sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #c7cfd8;
+            margin: 0 0 0.9rem;
+        }
+        .chapter ul, .chapter ol {
+            font-family: sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #c7cfd8;
+            margin: 0 0 0.9rem;
+            padding-left: 1.25rem;
+        }
+        .chapter li { margin-bottom: 0.35rem; }
+        .exercise {
+            border-left: 3px solid var(--gold);
+            background: rgba(251,197,49,0.07);
+            border-radius: 0 12px 12px 0;
+            padding: 0.9rem 1rem;
+            margin: 1rem 0 0.4rem;
+        }
+        .exercise h4 {
+            font-family: sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin: 0 0 0.4rem;
+        }
+        .exercise p { margin: 0; }
+        .model {
+            border-left: 3px solid #c9b8ff;
+            background: rgba(72,52,212,0.10);
+            border-radius: 0 12px 12px 0;
+            padding: 0.9rem 1rem;
+            margin: 1rem 0 0.4rem;
+        }
+        .model h4 {
+            font-family: sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #c9b8ff;
+            margin: 0 0 0.6rem;
+        }
+        .model p {
+            font-family: sans-serif;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #c7cfd8;
+            margin: 0 0 0.6rem;
+        }
+        .model p.note { font-size: 0.85rem; color: var(--muted); margin: 0.8rem 0 0; }
+        .cost {
+            font-family: sans-serif;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--muted);
+            border-top: 1px solid #4b5563;
+            padding-top: 0.8rem;
+            margin-top: 1rem;
+        }
+        .cost strong { color: var(--gold); font-weight: normal; }
+
+        /* Recursos */
+        .resources {
+            background: var(--card);
+            border-radius: 28px;
+            padding: 1.75rem 1.75rem 1.25rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            margin-bottom: 2.5rem;
+        }
+        .resources h2 { color: #fff; }
+        .resources h3 {
+            font-family: sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin: 1.25rem 0 0.5rem;
+        }
+        .resources ul {
+            font-family: sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #c7cfd8;
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+        .resources li { margin-bottom: 0.5rem; }
+        .resources .note {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin: 0.4rem 0 0;
+        }
+        .legal {
+            font-family: sans-serif;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--muted);
+            text-align: center;
+            max-width: 680px;
+            margin: 0 0 1.5rem;
+        }
+        footer {
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: #4b5563;
+            text-align: center;
+            max-width: 480px;
+            line-height: 1.6;
+        }
+        footer a { color: var(--gold); }
+        footer em { color: var(--gold); font-style: normal; }
+    </style>
+</head>
+<body>
+
+<header>
+    <p class="eyebrow"><a href="index.html">Reconsciente</a></p>
+    <h1>Misión <em>Cumplida</em></h1>
+    <p class="intro">Un lugar claro y humano para reconciliarse con la muerte y saber qué hacer en cada momento, sin que nadie te venda nada.</p>
+</header>
+
+<main>
+
+    <!-- El recorrido: checklist -->
+    <section class="checklist" aria-label="El recorrido en siete pasos">
+        <h2>El recorrido, en 7 pasos</h2>
+        <p class="progress" id="progress">0 de 7 pasos hechos</p>
+        <ol>
+            <li><label data-step="1"><input type="checkbox"><span><span class="n">1.</span> Suavizar el miedo a la muerte <span class="part">Primera parte · Reconciliarse</span></span></label></li>
+            <li><label data-step="2"><input type="checkbox"><span><span class="n">2.</span> El duelo en el día a día <span class="part">Primera parte · Reconciliarse</span></span></label></li>
+            <li><label data-step="3"><input type="checkbox"><span><span class="n">3.</span> Pensar en la muerte para vivir mejor <span class="part">Primera parte · Reconciliarse</span></span></label></li>
+            <li><label data-step="4"><input type="checkbox"><span><span class="n">4.</span> Mirar atrás: cómo he vivido <span class="part">Primera parte · Reconciliarse</span></span></label></li>
+            <li><label data-step="5"><input type="checkbox"><span><span class="n">5.</span> Dejar el legado en vida <span class="part">Segunda parte · Guías prácticas</span></span></label></li>
+            <li><label data-step="6"><input type="checkbox"><span><span class="n">6.</span> Preparar el momento de la muerte <span class="part">Segunda parte · Guías prácticas</span></span></label></li>
+            <li><label data-step="7"><input type="checkbox"><span><span class="n">7.</span> Decidir el cuerpo y la despedida <span class="part">Segunda parte · Guías prácticas</span></span></label></li>
+        </ol>
+    </section>
+
+    <!-- Primera parte -->
+    <section class="block block-one">
+        <h2>Primera parte — Reconciliarse con la muerte</h2>
+        <p class="block-note">El trabajo interior. Mirar el miedo, el duelo y la propia vida con honestidad. Sin esto, los papeles son solo trámites: primero reconciliarse, después actuar.</p>
+
+        <details class="chapter" id="paso-1" open>
+            <summary><span class="num">Paso 1</span>El miedo a la muerte y cómo suavizarlo</summary>
+            <p>El miedo a morir no se elimina: se mira, se nombra y se suaviza. La mayoría lo llevamos tapado con ruido, trabajo y planes, y sale cuando menos lo esperamos. Mirarlo de frente, un poco cada día, le quita fuerza.</p>
+            <div class="exercise">
+                <h4>Ejercicio · La meditación al despertar</h4>
+                <p>Cada mañana, antes de coger el móvil, dos minutos en silencio. Recuerda que hoy puede ser un día cualquiera o el último, y que eso no es una amenaza: es lo que hace que este día valga. Respira y nombra una cosa que hoy sí merece la pena.</p>
+            </div>
+            <div class="exercise">
+                <h4>Ejercicio · Ser consciente de la muerte</h4>
+                <p>Una vez al día, fíjate en algo que se acaba: una flor marchita, una estación que cambia, un objeto que se rompe. No es morbo: es entrenar la mirada para que la impermanencia deje de ser una sorpresa.</p>
+            </div>
+        </details>
+
+        <details class="chapter" id="paso-2">
+            <summary><span class="num">Paso 2</span>El duelo en el día a día</summary>
+            <p>El duelo no es solo por las personas que mueren. También se mueren los sueños, los proyectos, las expectativas, los animales y las etapas de la vida. Si no hacemos las paces con esos duelos pequeños, el duelo grande nos pilla sin práctica.</p>
+            <div class="exercise">
+                <h4>Ejercicio · El duelo del día</h4>
+                <p>Cada noche, nombra una pequeña pérdida del día: algo que no salió, algo que se acabó, algo que echas de menos. No hace falta resolverlo. Solo nombrarlo y dejarlo estar un momento.</p>
+            </div>
+            <div class="exercise">
+                <h4>Ejercicio · Carta a lo perdido</h4>
+                <p>Escribe una carta corta a algo que perdiste — un proyecto, una persona, una versión de ti mismo — agradeciendo lo que te dio. No hace falta enviarla. El duelo en el día a día se lleva mejor cuando se le deja hablar.</p>
+            </div>
+        </details>
+
+        <details class="chapter" id="paso-3">
+            <summary><span class="num">Paso 3</span>Pensar en la muerte para vivir mejor</summary>
+            <p>La impermanencia no es un castigo: es un espejo. Si esto se acaba, ¿qué es lo que importa de verdad? Pensar en la muerte no es deprimirse, es quitarle peso a lo que no lo tiene y dárselo a lo que sí.</p>
+            <div class="exercise">
+                <h4>Ejercicio · Tu epitafio en una frase</h4>
+                <p>Escribe en una frase lo que te gustaría que dijera tu lápida. No lo que queda bien: lo que de verdad querrías que recordaran de ti. Léelo en voz alta. Si te suena ajeno, ahí hay trabajo: ¿qué habría que cambiar en tu vida para que fuera verdad?</p>
+            </div>
+        </details>
+
+        <details class="chapter" id="paso-4">
+            <summary><span class="num">Paso 4</span>Mirar atrás: cómo he vivido</summary>
+            <p>Una reflexión profunda sobre la propia vida. No sobre lo que has conseguido — esa es la lógica del mundo capitalista, y aquí no manda — sino sobre el amor que has dado en vida y las experiencias que has tenido. No se trata de hacer balance con reproches, sino de recoger lo vivido con gratitud. Concluir la vida con la sensación de misión cumplida: de ahí el nombre de este proyecto.</p>
+            <div class="exercise">
+                <h4>Ejercicio · Diez momentos estrella</h4>
+                <p>Haz una lista de diez momentos estrella de tu vida, aquellos en los que te sentiste plenamente vivo. No tienen que ser grandes: una conversación, un amanecer, una comida.</p>
+            </div>
+            <div class="exercise">
+                <h4>Ejercicio · Carta de gratitud a tu vida</h4>
+                <p>Escribe una carta agradeciendo a tu vida lo que te ha dado, tal como ha sido, con lo bueno y con lo torcido. Léela de vez en cuando. La gratitud es la forma más sencilla de reconciliarse con lo vivido.</p>
+            </div>
+        </details>
+    </section>
+
+    <!-- Segunda parte -->
+    <section class="block block-two">
+        <h2>Segunda parte — Guías prácticas para cada momento</h2>
+        <p class="block-note">El hacer. Qué preparar, qué decidir y qué pasos dar, en cada fase, con instrucciones concretas. Cada guía dice qué es, para qué sirve, cuándo hacerlo y cuánto cuesta — y cómo hacerlo más barato.</p>
+
+        <details class="chapter" id="paso-5">
+            <summary><span class="num">Paso 5</span>Legado en vida</summary>
+            <p>Dejar las cosas preparadas en vida para que, cuando llegue el momento, nadie tenga que adivinar qué querías ni pelearse con papeles.</p>
+            <ul>
+                <li><strong>Testamento vital</strong> (documento de voluntades anticipadas): instrucciones por escrito sobre los tratamientos médicos que quieres o no quieres recibir cuando ya no puedas decidir. En Cataluña se llama Document de Voluntats Anticipades (DVA).</li>
+                <li><strong>Testamento legal:</strong> a quién van tus cosas. Se hace ante notario: es el testamento abierto, el más habitual en España.</li>
+                <li><strong>Legado de voluntades:</strong> textos o vídeos con lo que quieres dar o comunicar después de muerto, y una persona de confianza que se encargue de comunicarlo por ti. <strong>Misión Cumplida puede ser el testaferro de estas voluntades:</strong> guardar tus mensajes y entregarlos cuando llegue el momento. Por ejemplo: una carta para tu hija que se le entregue en su próximo cumpleaños; un vídeo dando las gracias a tus amigos, que se comparta en el primer aniversario de tu muerte; unas palabras escritas para que alguien las lea en tu despedida.</li>
+                <li><strong>Gestiones administrativas:</strong> dejarlo ordenado en vida para que tus sucesores tengan menos impuestos y menos trámites.</li>
+            </ul>
+            <div class="model">
+                <h4>Modelo de testamento legal</h4>
+                <p>En [ciudad], a [fecha]. Ante mí, [nombre], Notario del Ilustre Colegio de [provincia], comparece Don/Doña [nombre y apellidos], mayor de edad, con DNI [número], vecino/a de [localidad], quien manifiesta encontrarse en pleno uso de sus facultades y otorga testamento con las siguientes disposiciones:</p>
+                <p><strong>Primera.</strong> Revoca cualquier testamento anterior.</p>
+                <p><strong>Segunda.</strong> Instituye herederos a [nombres y parentesco], por partes iguales / en la forma que se indica.</p>
+                <p><strong>Tercera.</strong> Lega a [nombre] [el bien o la cantidad].</p>
+                <p><strong>Cuarta.</strong> Nombra albacea a [nombre], para que cumpla su última voluntad.</p>
+                <p><strong>Quinta.</strong> Dispone que su cuerpo sea [enterrado / incinerado, según lo indicado en su documento de voluntades] y que su despedida sea [lo que haya decidido].</p>
+                <p>Y firma conmigo, el Notario, que doy fe.</p>
+                <p class="note">Modelo orientativo para llevar a la notaría: el notario lo adapta a tu caso y a la ley aplicable. En Cataluña, el Codi civil tiene reglas propias de sucesión.</p>
+            </div>
+            <div class="exercise">
+                <h4>Ejercicio · La conversación</h4>
+                <p>Habla con la persona en la que más confías y cuéntale qué quieres y qué no quieres. No es una charla fácil, pero es la más importante del proyecto: ningún papel sustituye a una persona que sabe lo que quieres.</p>
+            </div>
+            <p class="cost"><strong>Cómo hacer el testamento vital en Cataluña:</strong> por escrito, de una de estas cuatro formas: ante notario (sin testigos); ante tres testigos (al menos dos sin parentesco hasta el segundo grado ni relación patrimonial contigo); ante un profesional sanitario o del trabajo social; o ante un profesional sanitario de tu residencia y un testigo. Inscribirlo en el <a href="https://canalsalut.gencat.cat/ca/vida-saludable/drets-deures/voluntats-anticipades/" target="_blank" rel="noopener">Registro de voluntades anticipadas del Departamento de Salud</a> es voluntario, pero recomendable: así lo puede consultar cualquier centro sanitario. La Generalitat facilita un modelo de documento. Hacerlo ante testigos o ante un profesional sanitario no cuesta nada; ante notario, lo que cobre la notaría.</p>
+        </details>
+
+        <details class="chapter" id="paso-6">
+            <summary><span class="num">Paso 6</span>El momento de la muerte</summary>
+            <p>Morir acompañado, con alguien que te escuche y esté contigo. Una muerte consciente, en lo posible. Y que las primeras horas no sean una carrera de decisiones impuestas por otros.</p>
+            <ul>
+                <li>Buscar a alguien que pueda acompañarte: familia, amistades, una doula de final de vida.</li>
+                <li>Decir en vida cómo quieres que sea ese momento: dónde, con quién, con qué música o silencio.</li>
+                <li>Dejar escrita la lista de personas a las que avisar, y quién se encarga de hacerlo.</li>
+            </ul>
+            <div class="exercise">
+                <h4>Ejercicio · Practicar la escucha</h4>
+                <p>Acompañar es, sobre todo, escuchar sin arreglar nada. Practícalo ahora con alguien que esté pasando un mal momento: estate, escucha, no des consejos. Esa es la habilidad que más falta hace al final de la vida.</p>
+            </div>
+            <p class="cost"><strong>Sin prisas:</strong> en las primeras horas no hay nada urgente que decidir. Que nadie te empuje a contratar nada rápido. Tómate el tiempo que necesites.</p>
+        </details>
+
+        <details class="chapter" id="paso-7">
+            <summary><span class="num">Paso 7</span>El cuerpo y la despedida</summary>
+            <p>El entierro y el destino del cuerpo, decididos por la persona antes, en su testamento. Que se ponga en marcha sin que la familia tenga que pagar mucho ni estar pendiente de gestiones.</p>
+            <ul>
+                <li><strong>Entierro natural:</strong> ataúd biodegradable (cartón reciclado desde unos 300&nbsp;€, madera sin tratar 400–1.000&nbsp;€) o urna biodegradable con las cenizas junto a un árbol. El cementerio de Roques Blanques (Barcelona) es el único de España que funciona íntegramente con criterios ecológicos.</li>
+                <li><strong>Las cenizas en la naturaleza:</strong> se pueden depositar en el mar con empresas autorizadas (unos 675&nbsp;€ con embarcación exclusiva, unos 295&nbsp;€ sin presencia) o plantarlas con un árbol en un bosque memorial. Esparcirlas por libre, sin permiso, puede salir caro: la normativa lo limita.</li>
+                <li><strong>Velar en casa y despedidas caseras:</strong> siempre que la normativa lo permita, una despedida sencilla en casa o en un lugar querido cuesta poco y dice mucho más que un tanatorio.</li>
+            </ul>
+            <div class="exercise">
+                <h4>Ejercicio · Mi despedida soñada</h4>
+                <p>Escribe en media página cómo te gustaría que fuera tu despedida: lugar, gente, música, palabras, qué hacer con tu cuerpo. Compáralo con lo que costaría en una funeraria convencional. Lo sencillo no es lo pobre: es lo elegido.</p>
+            </div>
+            <p class="cost"><strong>Lo que no existe en España:</strong> enterrar el cuerpo directamente en el suelo sin féretro está prohibido, y el compostaje humano y la cremación con agua no tienen marco legal aquí. Lo biodegradable — ataúdes y urnas — sí es legal desde 2013. Más detalle en <a href="https://elpais.com/sociedad/2026-11-02/ni-cementerio-ni-nicho-nuevas-formas-de-despedir-a-un-ser-querido-en-la-naturaleza-sin-infringir-la-ley.html" target="_blank" rel="noopener">este reportaje de El País</a>. <strong>Normativa:</strong> lo que se puede y no se puede hacer con el cuerpo lo regula el <a href="https://www.boe.es/buscar/doc.php?id=BOE-A-1974-1358" target="_blank" rel="noopener">Reglamento de Policía Sanitaria Mortuoria (Decreto 2263/1974)</a> y, en Cataluña, el <a href="https://noticias.juridicas.com/base_datos/CCAA/ca-d297-1997.html" target="_blank" rel="noopener">Decret 297/1997, Reglament de policia sanitària mortuòria</a>.</p>
+        </details>
+    </section>
+
+    <!-- Recursos -->
+    <section class="resources">
+        <h2>Encuentros y recursos</h2>
+        <p class="block-note">Hablar de la muerte se aprende hablando de la muerte. Aquí, lugares donde hacerlo y documentación para empezar.</p>
+
+        <h3>Death Cafés — hablar de la muerte con un café</h3>
+        <ul>
+            <li><strong>Barcelona:</strong> Death Café en la librería Té Quiero, C/ Torrijos 9 (Gràcia). Aforo 15 personas; consumición + aportación simbólica de 1&nbsp;€. <a href="https://dandovidaalamuerte.org/events/death-cafe-barcelona-3/" target="_blank" rel="noopener">Dando Vida a la Muerte</a></li>
+            <li><strong>Barcelona:</strong> Death Coffee mensual en la Casa del Tibet, encuentro mensual para hablar de la vida.</li>
+            <li><strong>Madrid:</strong> Death Café presencial. <a href="https://dandovidaalamuerte.org/events/death-cafe-madrid-31/" target="_blank" rel="noopener">Dando Vida a la Muerte</a></li>
+            <li><strong>Salt (Girona):</strong> Death Café presencial.</li>
+            <li><strong>Mallorca:</strong> Mallorca Death Café, desde 2015. Grupos en Palma y Deià (en inglés) y en Binissalem e Inca (en castellano), además de encuentros online para profesionales. Facilitadora: Glynis German.</li>
+            <li><strong>Online:</strong> Death Café gratuito cada segundo miércoles de mes, por Zoom. También <a href="https://www.montsegomez.es/death-cafe.html" target="_blank" rel="noopener">Death Café online de Montse Gómez</a>, lunes a las 19:30, gratuito con inscripción.</li>
+        </ul>
+        <p class="note">El directorio internacional de encuentros está en deathcafe.com: hay Death Cafés en decenas de ciudades del mundo.</p>
+
+        <h3>Entierro natural</h3>
+        <ul>
+            <li><strong>Cementerio de Roques Blanques</strong> (Collserola, Barcelona): el único cementerio ecológico de España.</li>
+            <li><strong>Recordar Mi Árbol</strong> (Coca, Segovia): bosque memorial, urna biodegradable con las cenizas junto a un pino autóctono, geolocalizado. <a href="https://www.recordarmiarbol.com/" target="_blank" rel="noopener">recordarmiarbol.com</a></li>
+            <li><strong>Cenizas en el mar:</strong> empresas autorizadas en 25 puertos españoles, con urna biodegradable.</li>
+        </ul>
+
+        <h3>Testamento vital — documentación</h3>
+        <ul>
+            <li><a href="https://canalsalut.gencat.cat/ca/vida-saludable/drets-deures/voluntats-anticipades/" target="_blank" rel="noopener">Voluntats anticipades — Canal Salut, Generalitat de Catalunya</a>: qué es, cómo se hace y modelo de documento.</li>
+            <li>Regulado por el artículo 212-3 del Código civil de Cataluña y el artículo 8 de la Ley 21/2000.</li>
+        </ul>
+
+        <h3>Actividades en persona — próximamente</h3>
+        <p class="note">Muy pronto propondremos encuentros presenciales: charlas, talleres y grupos de trabajo para recorrer este camino acompañado. Si quieres que te avisemos, escríbenos a través de Instagram: <a href="https://www.instagram.com/re.consciente/" target="_blank" rel="noopener">@re.consciente</a>.</p>
+    </section>
+
+</main>
+
+<p class="legal">Las guías de esta página son orientación general para pensar y prepararse, no asesoría legal ni médica. Para decisiones concretas, consulta con profesionales de confianza.</p>
+
+<footer><em>Re</em>consciente: un sitio para apartarse un rato y mirar las cosas desde otro lado.<br>Un proyecto hecho a mano y a máquina por República Consciente. Instagram: <a href="https://www.instagram.com/re.consciente/" target="_blank" rel="noopener">@re.consciente</a></footer>
+
+<script>
+(function () {
+    var KEY = "mision-cumplida-checks";
+    var labels = document.querySelectorAll(".checklist label[data-step]");
+    var progress = document.getElementById("progress");
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
+    function render() {
+        var done = 0;
+        labels.forEach(function (label) {
+            var input = label.querySelector("input");
+            var step = label.getAttribute("data-step");
+            input.checked = !!saved[step];
+            label.classList.toggle("done", input.checked);
+            if (input.checked) done++;
+        });
+        progress.textContent = done + " de 7 pasos hechos";
+    }
+    labels.forEach(function (label) {
+        label.querySelector("input").addEventListener("change", function () {
+            var step = label.getAttribute("data-step");
+            saved[step] = this.checked;
+            try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+            render();
+        });
+    });
+    render();
+})();
+</script>
+
+</body>
+</html>
