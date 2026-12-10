@@ -21,131 +21,303 @@
             --card: #2c343e;
             --violet: #4834d4;
         }
-        * { box-sizing: border-box; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Georgia', serif;
+            font-family: Georgia, serif;
             background: var(--bg);
             color: #e0e0e0;
-            margin: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 3rem 1rem;
+            padding: 2.2rem 1rem 3rem;
         }
-        header { text-align: center; max-width: 640px; }
-        .eyebrow {
-            font-family: sans-serif;
-            font-size: 0.7rem;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: #85929e;
-        }
-        h1 {
+        header { text-align: center; margin-bottom: 1.6rem; }
+        header h1 {
             color: #fff;
-            font-size: 3rem;
-            margin: 0.5rem 0 0;
-            line-height: 1.05;
+            font-size: 1.6rem;
+            font-weight: normal;
+            letter-spacing: 1px;
+            line-height: 1.2;
         }
-        h1 em { color: var(--gold); font-style: normal; }
-        .intro {
+        header h1 em { color: var(--gold); font-style: normal; }
+        header p {
             font-family: sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.8rem;
             color: #85929e;
-            margin: 1rem 0 2.5rem;
-            line-height: 1.6;
+            margin-top: 0.45rem;
+            letter-spacing: 0.4px;
         }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.25rem;
+            grid-template-columns: 1fr;
+            gap: 1.1rem;
             width: 100%;
-            max-width: 760px;
+            max-width: 480px;
         }
-        .card {
-            background: var(--card);
-            border-radius: 28px;
-            padding: 2rem 1.5rem;
-            text-decoration: none;
-            color: #e0e0e0;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-            transition: transform 0.25s, box-shadow 0.25s;
+        @media (min-width: 760px) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+                max-width: 960px;
+                gap: 1.4rem;
+            }
+            header h1 { font-size: 2rem; }
+        }
+        .tile {
             display: block;
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 28px;
+            overflow: hidden;
+            text-decoration: none;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            -webkit-tap-highlight-color: transparent;
         }
-        a.card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px rgba(0,0,0,0.8); }
-        .card .glyph { font-size: 3rem; line-height: 1; }
-        .card h2 { color: #fff; font-size: 1.5rem; margin: 1rem 0 0.4rem; }
-        .card p {
+        a.tile:hover, a.tile:focus-visible {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.85);
+            outline: none;
+        }
+        a.tile:active { transform: scale(0.97); }
+        .tile svg { display: block; width: 100%; height: 100%; }
+        .tile .word {
+            position: absolute;
+            left: 0; right: 0; bottom: 1.1rem;
+            text-align: center;
             font-family: sans-serif;
             font-size: 0.85rem;
-            color: #aab4bf;
-            line-height: 1.5;
-            margin: 0 0 1.2rem;
-        }
-        .tag {
-            display: inline-block;
-            background: var(--violet);
-            color: #fff;
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 0.65rem;
-            font-family: sans-serif;
             font-weight: bold;
+            letter-spacing: 3px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            color: rgba(255,255,255,0.92);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            pointer-events: none;
         }
-        .tag.gold { background: var(--gold); color: #121212; }
-        .cta {
-            font-family: sans-serif;
-            font-weight: bold;
-            color: var(--gold);
-            font-size: 0.9rem;
+        /* Oráculo: noche dorada */
+        .tile-oracle { background: radial-gradient(circle at 50% 30%, #3a2f10 0%, #1a1408 45%, #0d0b06 100%); }
+        /* Reflexiones: amanecer violeta y dorado */
+        .tile-reflex { background: linear-gradient(180deg, #1b1040 0%, #4834d4 55%, #fbc531 130%); }
+        /* Próximo: gris, sin enlace */
+        .tile-soon {
+            background: #1c1c1c;
+            border: 2px dashed #4b5563;
+            box-shadow: none;
+            cursor: default;
         }
-        .card.soon { opacity: 0.75; border: 2px dashed #4b5563; box-shadow: none; }
-        .card.soon .glyph { filter: grayscale(1); }
+        .tile-soon .word { color: #6b7280; text-shadow: none; }
         footer {
-            margin-top: 3rem;
+            margin-top: 2.2rem;
             font-size: 0.7rem;
             color: #4b5563;
             text-align: center;
             max-width: 480px;
             line-height: 1.6;
         }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.25; }
+            50% { opacity: 1; }
+        }
+        @keyframes floaty {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes rays {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .star { animation: twinkle 2.6s ease-in-out infinite; }
+        .star.s2 { animation-delay: 0.7s; }
+        .star.s3 { animation-delay: 1.3s; }
+        .star.s4 { animation-delay: 1.9s; }
+        .ball { animation: floaty 5s ease-in-out infinite; }
+        .sunrays { animation: rays 60s linear infinite; transform-origin: 200px 190px; }
+        .glow-pulse { animation: twinkle 4s ease-in-out infinite; }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="eyebrow">Una colección de proyectos</div>
     <h1>Se Aparta <em>Género</em></h1>
-    <p class="intro">Un cajón de sastre para proyectos diferentes. Cada uno tiene su propio rincón; este es el mapa para encontrarlos todos.</p>
+    <p>Un cajón de sastre para proyectos diferentes.</p>
 </header>
 
 <main class="grid">
-    <a class="card" href="frasesvacias.html">
-        <div class="glyph">🔮</div>
-        <h2>El Oráculo de la Nada</h2>
-        <p>Inventario de frases vacías. Pulsa el botón y el vacío te contestará con una pullita. 173 frases, cero sabiduría garantizada.</p>
-        <span class="tag gold">Ya disponible</span>
-        <br><br>
-        <span class="cta">Entrar →</span>
+
+    <!-- 1. El Oráculo de la Nada -->
+    <a class="tile tile-oracle" href="frasesvacias.html" aria-label="El Oráculo de la Nada">
+        <svg viewBox="0 0 400 400" role="img" aria-hidden="true">
+            <defs>
+                <radialGradient id="ballGlow" cx="50%" cy="42%" r="55%">
+                    <stop offset="0%" stop-color="#fbc531" stop-opacity="0.55"/>
+                    <stop offset="55%" stop-color="#fbc531" stop-opacity="0.12"/>
+                    <stop offset="100%" stop-color="#fbc531" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="ballGlass" cx="38%" cy="32%" r="75%">
+                    <stop offset="0%" stop-color="#fff8e0" stop-opacity="0.9"/>
+                    <stop offset="35%" stop-color="#fbc531" stop-opacity="0.55"/>
+                    <stop offset="75%" stop-color="#8a6d1a" stop-opacity="0.85"/>
+                    <stop offset="100%" stop-color="#241c05" stop-opacity="0.95"/>
+                </radialGradient>
+                <linearGradient id="standGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffe27a"/>
+                    <stop offset="50%" stop-color="#fbc531"/>
+                    <stop offset="100%" stop-color="#8a6d1a"/>
+                </linearGradient>
+            </defs>
+
+            <!-- luna creciente -->
+            <path d="M 318 62 A 34 34 0 1 0 318 128 A 27 27 0 1 1 318 62 Z" fill="#fbc531" opacity="0.9"/>
+
+            <!-- estrellas -->
+            <g fill="#ffe27a">
+                <path class="star" d="M 70 70 l 4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z"/>
+                <path class="star s2" d="M 330 180 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z"/>
+                <path class="star s3" d="M 52 200 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z"/>
+                <path class="star s4" d="M 300 250 l 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/>
+                <circle class="star s2" cx="120" cy="52" r="2.5"/>
+                <circle class="star s4" cx="262" cy="46" r="2"/>
+                <circle class="star" cx="355" cy="120" r="2.5"/>
+                <circle class="star s3" cx="90" cy="290" r="2"/>
+            </g>
+
+            <!-- halo de la bola -->
+            <circle cx="200" cy="200" r="118" fill="url(#ballGlow)" class="glow-pulse"/>
+
+            <!-- bola de cristal -->
+            <g class="ball">
+                <circle cx="200" cy="200" r="92" fill="url(#ballGlass)"/>
+                <circle cx="200" cy="200" r="92" fill="none" stroke="#ffe27a" stroke-opacity="0.5" stroke-width="2"/>
+                <!-- brillo -->
+                <ellipse cx="168" cy="162" rx="26" ry="14" fill="#ffffff" opacity="0.55" transform="rotate(-25 168 162)"/>
+                <ellipse cx="150" cy="188" rx="10" ry="6" fill="#ffffff" opacity="0.35" transform="rotate(-25 150 188)"/>
+                <!-- interrogación flotando dentro -->
+                <text x="200" y="232" text-anchor="middle" font-family="Georgia, serif" font-size="92" font-weight="bold" fill="#121212" opacity="0.75">?</text>
+            </g>
+
+            <!-- peana -->
+            <path d="M 118 292 Q 200 322 282 292 L 272 316 Q 200 340 128 316 Z" fill="url(#standGold)"/>
+            <rect x="104" y="312" width="192" height="12" rx="6" fill="url(#standGold)"/>
+            <!-- humo -->
+            <path d="M 150 330 q 12 -14 26 -4 q 14 10 28 0" fill="none" stroke="#fbc531" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 220 336 q 12 -14 26 -4" fill="none" stroke="#fbc531" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="word">Oráculo</span>
     </a>
 
-    <a class="card" href="reflexiones.html">
-        <div class="glyph">✦</div>
-        <h2>Reflexiones</h2>
-        <p>163 frases para pararse a pensar, agrupadas por temas, cada una con su imagen y su reflexión. Y libros para seguir tirando del hilo.</p>
-        <span class="tag gold">Ya disponible</span>
-        <br><br>
-        <span class="cta">Entrar →</span>
+    <!-- 2. Reflexiones -->
+    <a class="tile tile-reflex" href="reflexiones.html" aria-label="Reflexiones">
+        <svg viewBox="0 0 400 400" role="img" aria-hidden="true">
+            <defs>
+                <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff8e0"/>
+                    <stop offset="55%" stop-color="#fbc531"/>
+                    <stop offset="100%" stop-color="#fbc531" stop-opacity="0.15"/>
+                </radialGradient>
+                <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#7ef0c1"/>
+                    <stop offset="100%" stop-color="#2e9e6b"/>
+                </linearGradient>
+                <linearGradient id="mirrorGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#c9b8ff"/>
+                    <stop offset="100%" stop-color="#4834d4"/>
+                </linearGradient>
+            </defs>
+
+            <!-- rayos del amanecer -->
+            <g class="sunrays" stroke="#fbc531" stroke-width="5" stroke-linecap="round" opacity="0.55">
+                <line x1="200" y1="52" x2="200" y2="92"/>
+                <line x1="200" y1="288" x2="200" y2="328"/>
+                <line x1="62" y1="190" x2="102" y2="190"/>
+                <line x1="298" y1="190" x2="338" y2="190"/>
+                <line x1="102" y1="92" x2="130" y2="120"/>
+                <line x1="270" y1="260" x2="298" y2="288"/>
+                <line x1="298" y1="92" x2="270" y2="120"/>
+                <line x1="130" y1="260" x2="102" y2="288"/>
+            </g>
+
+            <!-- sol -->
+            <circle cx="200" cy="190" r="72" fill="url(#sunCore)"/>
+            <circle cx="200" cy="190" r="72" fill="none" stroke="#fff8e0" stroke-opacity="0.6" stroke-width="2"/>
+
+            <!-- horizonte / espejo de agua -->
+            <ellipse cx="200" cy="308" rx="150" ry="26" fill="#ffffff" opacity="0.14"/>
+            <ellipse cx="200" cy="322" rx="110" ry="16" fill="#fbc531" opacity="0.22"/>
+
+            <!-- hoja que brota del sol -->
+            <g transform="translate(200 190)">
+                <path d="M 0 0 C 34 -52 78 -58 92 -46 C 78 -8 34 6 0 0 Z" fill="url(#leafGrad)"/>
+                <path d="M 4 -4 C 30 -30 58 -40 82 -42" fill="none" stroke="#0d3b26" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M 0 0 C -34 -52 -78 -58 -92 -46 C -78 -8 -34 6 0 0 Z" fill="url(#leafGrad)" opacity="0.9"/>
+                <path d="M -4 -4 C -30 -30 -58 -40 -82 -42" fill="none" stroke="#0d3b26" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- espejo redondo con reflejo -->
+            <g>
+                <circle cx="200" cy="190" r="46" fill="url(#mirrorGrad)" opacity="0.85"/>
+                <circle cx="200" cy="190" r="46" fill="none" stroke="#fff8e0" stroke-width="2.5"/>
+                <path d="M 178 178 q 22 -16 44 0" fill="none" stroke="#fff8e0" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="186" cy="196" r="3.5" fill="#fff8e0"/>
+                <circle cx="214" cy="196" r="3.5" fill="#fff8e0"/>
+                <path d="M 188 210 q 12 10 24 0" fill="none" stroke="#fff8e0" stroke-width="3" stroke-linecap="round"/>
+            </g>
+
+            <!-- pájaros -->
+            <g stroke="#fff8e0" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.85">
+                <path d="M 84 118 q 8 -8 16 0 q 8 -8 16 0"/>
+                <path d="M 292 96 q 7 -7 14 0 q 7 -7 14 0"/>
+                <path d="M 322 150 q 6 -6 12 0 q 6 -6 12 0"/>
+            </g>
+        </svg>
+        <span class="word">Reflexiones</span>
     </a>
 
-    <div class="card soon">
-        <div class="glyph">○</div>
-        <h2>Próximo proyecto</h2>
-        <p>Este rincón está esperando su proyecto. Cuando llegue, aparecerá aquí.</p>
-        <span class="tag">En el horno</span>
+    <!-- 3. Próximo proyecto -->
+    <div class="tile tile-soon" aria-label="Próximo proyecto, en el horno">
+        <svg viewBox="0 0 400 400" role="img" aria-hidden="true">
+            <defs>
+                <radialGradient id="eggGlow" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#9ca3af" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="eggShell" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#d1d5db"/>
+                    <stop offset="100%" stop-color="#6b7280"/>
+                </linearGradient>
+            </defs>
+
+            <circle cx="200" cy="190" r="110" fill="url(#eggGlow)"/>
+
+            <!-- capullo / huevo entreabierto -->
+            <g>
+                <path d="M 200 96 C 148 96 122 152 122 200 C 122 232 134 258 152 274 L 248 274 C 266 258 278 232 278 200 C 278 152 252 96 200 96 Z" fill="url(#eggShell)"/>
+                <!-- grieta -->
+                <path d="M 148 216 L 172 200 L 188 218 L 208 198 L 228 216 L 252 200" fill="none" stroke="#374151" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+                <!-- luz que sale por la grieta -->
+                <path d="M 172 214 L 200 232 L 228 214" fill="none" stroke="#fbc531" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                <circle cx="200" cy="176" r="4" fill="#4b5563"/>
+                <circle cx="176" cy="150" r="3" fill="#4b5563"/>
+                <circle cx="228" cy="148" r="3" fill="#4b5563"/>
+            </g>
+
+            <!-- nido -->
+            <path d="M 118 286 Q 200 316 282 286 L 270 306 Q 200 330 130 306 Z" fill="none" stroke="#4b5563" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 140 300 Q 200 322 260 300" fill="none" stroke="#4b5563" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+
+            <!-- interrogación grande -->
+            <text x="200" y="120" text-anchor="middle" font-family="Georgia, serif" font-size="64" font-weight="bold" fill="#9ca3af" opacity="0.5">?</text>
+
+            <!-- chispas -->
+            <g fill="#9ca3af">
+                <circle class="star" cx="96" cy="110" r="3"/>
+                <circle class="star s2" cx="312" cy="120" r="3"/>
+                <circle class="star s3" cx="330" cy="230" r="2.5"/>
+                <circle class="star s4" cx="76" cy="240" r="2.5"/>
+            </g>
+        </svg>
+        <span class="word">En el horno</span>
     </div>
+
 </main>
 
 <footer>Se aparta género: un sitio para apartarse un rato y mirar las cosas desde otro lado.</footer>
