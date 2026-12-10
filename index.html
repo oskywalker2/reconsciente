@@ -53,12 +53,12 @@
             grid-template-columns: 1fr;
             gap: 1.1rem;
             width: 100%;
-            max-width: 480px;
+            max-width: 340px;
         }
         @media (min-width: 760px) {
             .grid {
                 grid-template-columns: repeat(3, 1fr);
-                max-width: 960px;
+                max-width: 720px;
                 gap: 1.4rem;
             }
             header h1 { font-size: 2rem; }
@@ -99,14 +99,8 @@
         .tile-oracle { background: radial-gradient(circle at 50% 30%, #3a2f10 0%, #1a1408 45%, #0d0b06 100%); }
         /* Reflexiones: amanecer violeta y dorado */
         .tile-reflex { background: linear-gradient(180deg, #1b1040 0%, #4834d4 55%, #fbc531 130%); }
-        /* Próximo: gris, sin enlace */
-        .tile-soon {
-            background: #1c1c1c;
-            border: 2px dashed #4b5563;
-            box-shadow: none;
-            cursor: default;
-        }
-        .tile-soon .word { color: #6b7280; text-shadow: none; }
+        /* Misión Cumplida: luz cálida */
+        .tile-mision { background: radial-gradient(circle at 50% 30%, #3a2a10 0%, #171006 50%, #0d0b06 100%); }
         footer a { color: var(--gold); }
         footer {
             margin-top: 2.2rem;
@@ -268,51 +262,61 @@
         <span class="word"><em>Re</em>flexiones</span>
     </a>
 
-    <!-- 3. Próximo proyecto -->
-    <div class="tile tile-soon" aria-label="Próximo proyecto, en el horno">
+    <!-- 3. Misión Cumplida -->
+    <a class="tile tile-mision" href="mision-cumplida.html" aria-label="Misión Cumplida">
         <svg viewBox="0 0 400 400" role="img" aria-hidden="true">
             <defs>
-                <radialGradient id="eggGlow" cx="50%" cy="45%" r="55%">
-                    <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.35"/>
-                    <stop offset="100%" stop-color="#9ca3af" stop-opacity="0"/>
+                <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fbc531" stop-opacity="0.55"/>
+                    <stop offset="55%" stop-color="#fbc531" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#fbc531" stop-opacity="0"/>
                 </radialGradient>
-                <linearGradient id="eggShell" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#d1d5db"/>
-                    <stop offset="100%" stop-color="#6b7280"/>
+                <linearGradient id="waxGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#d9c27a"/>
+                    <stop offset="45%" stop-color="#fff8e0"/>
+                    <stop offset="100%" stop-color="#c9a94f"/>
+                </linearGradient>
+                <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff8e0"/>
+                    <stop offset="55%" stop-color="#fbc531"/>
+                    <stop offset="100%" stop-color="#e07b00"/>
                 </linearGradient>
             </defs>
 
-            <circle cx="200" cy="190" r="110" fill="url(#eggGlow)"/>
+            <!-- halo de la llama -->
+            <circle cx="200" cy="158" r="105" fill="url(#flameGlow)" class="glow-pulse"/>
 
-            <!-- capullo / huevo entreabierto -->
-            <g>
-                <path d="M 200 96 C 148 96 122 152 122 200 C 122 232 134 258 152 274 L 248 274 C 266 258 278 232 278 200 C 278 152 252 96 200 96 Z" fill="url(#eggShell)"/>
-                <!-- grieta -->
-                <path d="M 148 216 L 172 200 L 188 218 L 208 198 L 228 216 L 252 200" fill="none" stroke="#374151" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-                <!-- luz que sale por la grieta -->
-                <path d="M 172 214 L 200 232 L 228 214" fill="none" stroke="#fbc531" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-                <circle cx="200" cy="176" r="4" fill="#4b5563"/>
-                <circle cx="176" cy="150" r="3" fill="#4b5563"/>
-                <circle cx="228" cy="148" r="3" fill="#4b5563"/>
+            <!-- llamas -->
+            <g class="ball">
+                <path d="M 200 82 C 216 108 228 126 228 148 A 28 28 0 1 1 172 148 C 172 126 184 108 200 82 Z" fill="url(#flameGrad)"/>
+                <path d="M 200 122 C 208 134 213 142 213 152 A 13 13 0 1 1 187 152 C 187 142 192 134 200 122 Z" fill="#fff8e0" opacity="0.9"/>
             </g>
 
-            <!-- nido -->
-            <path d="M 118 286 Q 200 316 282 286 L 270 306 Q 200 330 130 306 Z" fill="none" stroke="#4b5563" stroke-width="4" stroke-linecap="round"/>
-            <path d="M 140 300 Q 200 322 260 300" fill="none" stroke="#4b5563" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <!-- mecha -->
+            <rect x="197" y="172" width="6" height="14" rx="3" fill="#2b2118"/>
 
-            <!-- interrogación grande -->
-            <text x="200" y="120" text-anchor="middle" font-family="Georgia, serif" font-size="64" font-weight="bold" fill="#9ca3af" opacity="0.5">?</text>
+            <!-- vela -->
+            <rect x="176" y="186" width="48" height="118" rx="10" fill="url(#waxGrad)"/>
+            <ellipse cx="200" cy="186" rx="24" ry="6" fill="#fff8e0" opacity="0.85"/>
+            <!-- gota de cera -->
+            <path d="M 222 210 q 6 18 0 26 q -6 -8 0 -26 Z" fill="#fff8e0" opacity="0.7"/>
+
+            <!-- plato -->
+            <ellipse cx="200" cy="316" rx="82" ry="12" fill="none" stroke="#fbc531" stroke-opacity="0.55" stroke-width="3"/>
+            <ellipse cx="200" cy="312" rx="62" ry="8" fill="#fbc531" opacity="0.18"/>
 
             <!-- chispas -->
-            <g fill="#9ca3af">
+            <g fill="#ffe27a">
                 <circle class="star" cx="96" cy="110" r="3"/>
                 <circle class="star s2" cx="312" cy="120" r="3"/>
                 <circle class="star s3" cx="330" cy="230" r="2.5"/>
                 <circle class="star s4" cx="76" cy="240" r="2.5"/>
+                <circle class="star s2" cx="140" cy="70" r="2"/>
+                <circle class="star s4" cx="268" cy="66" r="2"/>
             </g>
         </svg>
-        <span class="word">En el horno</span>
-    </div>
+        <span class="word">Misión <em>Cumplida</em></span>
+    </a>
 
 </main>
 
