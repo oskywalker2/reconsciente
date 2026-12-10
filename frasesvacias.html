@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Oráculo de la Nada</title>
+    <style>
+        :root { 
+            --gold: #fbc531; 
+            --bg: #121212; 
+            --card: #2c343e; 
+        }
+        body { 
+            font-family: 'Georgia', serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            background: var(--bg); 
+            color: #e0e0e0; 
+            margin: 0; 
+        }
+        .container { 
+            text-align: center; 
+            background: var(--card); 
+            padding: 4rem 3rem; 
+            border-radius: 40px; 
+            box-shadow: 0 30px 70px rgba(0,0,0,0.7); 
+            max-width: 600px; 
+            width: 85%; 
+        }
+        .stats { 
+            font-family: sans-serif; 
+            font-size: 0.65rem; 
+            color: #5d6d7e; 
+            margin-bottom: 1.5rem; 
+            display: flex; 
+            justify-content: space-between; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+        }
+        h1 { color: #fff; font-size: 2.5rem; margin: 0; font-weight: 700; }
+        .subtitle { 
+            font-family: sans-serif; 
+            font-size: 0.8rem; 
+            color: #85929e; 
+            margin-bottom: 2.5rem; 
+            text-transform: uppercase; 
+            letter-spacing: 4px; 
+        }
+        #categoria { 
+            display: inline-block; 
+            background: #4834d4; 
+            color: #fff; 
+            padding: 5px 12px; 
+            border-radius: 4px; 
+            font-size: 0.7rem; 
+            font-family: sans-serif; 
+            font-weight: bold; 
+            margin-bottom: 2rem; 
+        }
+        #frase { 
+            margin: 1.5rem 0; 
+            font-size: 2.2rem; 
+            font-weight: 400; 
+            min-height: 8rem; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            line-height: 1.3; 
+            color: var(--gold); 
+        }
+        #pullita { 
+            font-family: sans-serif; 
+            font-size: 0.95rem; 
+            color: #7f8c8d; 
+            font-style: italic; 
+            margin-bottom: 3rem; 
+            min-height: 3rem; 
+        }
+        .actions { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        button { 
+            background: transparent; 
+            color: #fff; 
+            border: 2px solid #fff; 
+            padding: 12px 45px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 1.1rem; 
+            font-weight: bold; 
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+        button:hover { background: #fff; color: var(--card); }
+        #share-link {
+            color: #5d6d7e;
+            font-size: 0.8rem;
+            text-decoration: underline;
+            font-family: sans-serif;
+            display: none;
+            cursor: pointer;
+        }
+        .footer { font-size: 0.7rem; color: #4b5563; margin-top: 3rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="stats">
+        <span id="vistas">Vaciado: 0/173</span>
+        <span>Edición vamos viendo</span>
+    </div>
+    <h1>El Oráculo de la Nada</h1>
+    <div class="subtitle">Inventario de frases vacías</div>
+    
+    <div id="categoria">SESIÓN</div>
+    <div id="frase">"¿Iniciamos la consulta?"</div>
+    <div id="pullita">Pulsa el botón. Es lo único útil que harás hoy.</div>
+    
+    <div class="actions">
+        <button onclick="generar()">Consultar al vacío</button>
+        <a id="share-btn">Compartir esta sabiduría</a>
+    </div>
+
+    <div class="footer">No nos hacemos responsables de posibles usos de este oráculo para dinamizar conversaciones aburridas.</div>
+</div>
+
+<script>
+    let vistasIndices = [];
+    const inventario = [
+        { c: "Conformismo", f: "Es lo que hay.", p: "La frase favorita de los que se rinden antes de empezar." },
+        { c: "Destino", f: "Las cosas pasan por algo.", p: "Ese 'algo' suele ser una mala decisión tuya." },
+        { c: "Inacción", f: "Lo que tenga que ser, será.", p: "Claro, siéntate a esperar que el sofá te solucione la vida." },
+        { c: "Pereza", f: "Poco a poco.", p: "A ese ritmo, vas a terminar el proyecto en el siglo XXII." },
+        { c: "Oficina", f: "Hay que darle una vuelta.", p: "Traducción: no me gusta, pero no sé qué quiero." },
+        { c: "Evasión", f: "Vamos viendo.", p: "La forma educada de decir: 'no pienso hacer nada al respecto'." },
+        { c: "Postureo", f: "Hay que ponerlo en valor.", p: "Dilo en una reunión para parecer inteligente sin aportar nada." },
+        { c: "Excusas", f: "Estamos en ello.", p: "Mentira. Ni siquiera has abierto el archivo." },
+        { c: "Consuelo", f: "La vida sigue.", p: "Gracias por el dato biológico, no me había dado cuenta." },
+        { c: "Tiempo", f: "Mañana será otro día.", p: "Y probablemente cometerás los mismos errores." },
+        { c: "Cero Empatía", f: "No te ralles.", p: "El premio al peor consejo de la historia es para ti." },
+        { c: "Sinceridad Falsa", f: "Si te digo la verdad...", p: "¿Significa que todo lo anterior era mentira?" },
+        { c: "Tibieza", f: "Depende.", p: "La respuesta favorita de quien tiene miedo a mojarse." },
+        { c: "Cierre", f: "Bueno, ya tal.", p: "Cuando te quedas sin argumentos y quieres huir." },
+        { c: "Mediocridad", f: "Ni tan mal.", p: "Tu nuevo estándar de éxito es rozar el aprobado." },
+        { c: "Compromiso Nulo", f: "Ya si eso nos vemos.", p: "Spoiler: no se van a ver jamás." },
+        { c: "Consuelo de Perdedor", f: "Lo importante es participar.", p: "Eso solo lo dicen los que no ganan ni al parchís." },
+        { c: "Crisis de Edad", f: "Uno ya tiene una edad.", p: "Usar el DNI como excusa para no salir del sofá." },
+        { c: "Melancolía", f: "El tiempo vuela.", p: "Sobre todo cuando pierdes horas mirando este oráculo." },
+        { c: "Resignación", f: "Se hace lo que se puede.", p: "Y todos sabemos que podrías hacer mucho más." },
+        { c: "Desidia", f: "Total, para lo que nos queda...", p: "Ese optimismo tuyo es contagioso. Aléjate." },
+        { c: "Coincidencia", f: "El mundo es un pañuelo.", p: "Y tú eres un moco que aparece en todas partes." },
+        { c: "Optimismo Ciego", f: "No hay mal que por bien no venga.", p: "Díselo a alguien a quien se le haya quemado la tostada." },
+        { c: "Madrugadores", f: "A quien madruga, Dios le ayuda.", p: "Dile eso al panadero que lleva en pie desde las 3 am." },
+        { c: "Justificación", f: "La intención es lo que cuenta.", p: "Las intenciones no pagan el alquiler, lo sabes, ¿no?" },
+        { c: "Relleno", f: "Como quien dice...", p: "Como quien no dice absolutamente nada." },
+        { c: "Muletilla", f: "Es un decir.", p: "Pues di algo que tenga sentido la próxima vez." },
+        { c: "Metafísica", f: "Estamos aquí de paso.", p: "Especialmente tú, que no dejas huella ni en la arena." },
+        { c: "Eternidad", f: "Hay más días que ollas.", p: "Y más excusas que días, en tu caso." },
+        { c: "Carpe Diem", f: "Para cuatro días que vamos a vivir...", p: "Llevas diciendo eso desde que tienes quince años." },
+        { c: "Religión", f: "Dios dirá.", p: "Porque lo que es tú, no tienes ni idea de qué hacer." },
+        { c: "Prudencia", f: "No por mucho madrugar amanece más temprano.", p: "La excusa perfecta para quedarte pegado a las sábanas." },
+        { c: "Prioridades", f: "La salud es lo primero.", p: "Dijo mientras pedía su tercera hamburguesa de la semana." },
+        { c: "Metabolismo", f: "Lo que no mata, engorda.", p: "Tu filosofía de nutrición es, cuanto menos, cuestionable." },
+        { c: "Desvío", f: "A otra cosa, mariposa.", p: "Clásico movimiento de quien no quiere afrontar un problema." },
+        { c: "Desconfianza", f: "Hoy en día ya no se sabe.", p: "Lo que se sabe es que te has vuelto un cascarrabias." },
+        { c: "Drama", f: "Es un mundo difícil.", p: "Sobre todo si te ahogas en un vaso de agua." },
+        { c: "Misterio", f: "Si yo te contara...", p: "No cuentes nada, que ya nos imaginamos el drama." },
+        { c: "Agobio", f: "No me da la vida.", p: "Organízate un poco y verás cómo sí te da." },
+        { c: "Egoísmo", f: "Cada loco con su tema.", p: "Y el tuyo es ignorar los problemas de los demás." },
+        { c: "Cuidado", f: "Nunca digas de este agua no beberé.", p: "Acabarás bebiéndotela con pajita y pidiendo otra." },
+        { c: "Cinismo", f: "Ande yo caliente, ríase la gente.", p: "Te importa tan poco lo que digan que lo repites mil veces." },
+        { c: "Pasado", f: "Lo hecho, hecho está.", p: "Lástima que lo que hiciste fuera una chapuza." },
+        { c: "Productividad", f: "Quien mucho abarca, poco aprieta.", p: "Tú no abarcas nada y tampoco aprietas mucho." },
+        { c: "Fuerza", f: "Más vale maña que fuerza.", p: "Dijo el que no tiene ni maña ni fuerza." },
+        { c: "Lealtad", f: "El que avisa no es traidor.", p: "Es un traidor que encima te lo restriega antes." },
+        { c: "Prisa", f: "Vísteme despacio, que tengo prisa.", p: "Esa frase es de Napoleón, tú solo llegas tarde al trabajo." },
+        { c: "Incoherencia", f: "Donde dije digo, digo Diego.", p: "Tu palabra tiene el valor de un billete del Monopoly." },
+        { c: "Oportunismo", f: "A río revuelto, ganancia de pescadores.", p: "Te encanta que todo falle para sacar tajada." },
+        { c: "Generalismo", f: "En todas partes cuecen habas.", p: "Pero en tu casa las deben cocer a granel." },
+        { c: "Consuelo de Tontos", f: "Mal de muchos, consuelo de tontos.", p: "Te acabas de llamar tonto a ti mismo sin querer." },
+        { c: "Exageración", f: "Mucho ruido y pocas nueces.", p: "Básicamente, tu currículum vitae en una frase." },
+        { c: "Rapidez", f: "El que no corre, vuela.", p: "Y tú vas por la vida en patinete eléctrico." },
+        { c: "Lentitud", f: "Las cosas de palacio van despacio.", p: "Ni vives en un palacio ni esto es burocracia, eres lento." },
+        { c: "Codicia", f: "No se puede tener todo.", p: "Tú te conformarías con tener un poco de sentido común." },
+        { c: "Caos", f: "Unos por otros, la casa sin barrer.", p: "Ponte el delantal y deja de echar culpas." },
+        { c: "Orgullo", f: "Rectificar es de sabios.", p: "Pues te vas a hacer catedrático de tanto fallar." },
+        { c: "Relatividad", f: "Todo depende del cristal con que se mire.", p: "Tus gafas están bastante sucias, por lo visto." },
+        { c: "Seguridad", f: "Más vale prevenir que curar.", p: "Tan precavido que se te olvida vivir." },
+        { c: "Curiosidad", f: "El que busca, encuentra.", p: "A veces encuentras cosas que preferirías no haber visto." },
+        { c: "Brevedad", f: "A buen entendedor, pocas palabras bastan.", p: "Y a ti no te bastan ni con un diccionario." },
+        { c: "Ciencia", f: "La paciencia es la madre de la ciencia.", p: "En tu caso, la paciencia es la madre de la vagancia." },
+        { c: "Excepciones", f: "No hay regla sin excepción.", p: "Tú eres la excepción a la regla de la inteligencia." },
+        { c: "Escasez", f: "A falta de pan, buenas son tortas.", p: "Conformarse es tu deporte nacional." },
+        { c: "Rutina", f: "Mañana más, pero no mejor.", p: "Al menos eres honesto con tu falta de progreso." },
+        { c: "Intensidad", f: "A vivir, que son dos días.", p: "Y tú ya has gastado uno y medio quejándote." },
+        { c: "Orden", f: "Cada cosa a su tiempo.", p: "Tu tiempo debe de ir con un desfase de tres horas." },
+        { c: "Nostalgia", f: "Donde hubo fuego, cenizas quedan.", p: "En tu caso solo queda humo y un poco de mal olor." },
+        { c: "Llegar Tarde", f: "A estas horas ya es tarde.", p: "Para lo que quieres hacer, siempre es tarde." },
+        { c: "Presencia", f: "Si no vas, no estás.", p: "Gran descubrimiento. ¿Eres el nuevo Aristóteles?" },
+        { c: "Silencio", f: "El que calla, otorga.", p: "O simplemente te está ignorando porque le aburres." },
+        { c: "Apariencia", f: "Aunque la mona se vista de seda...", p: "Tú sigues teniendo el mismo gusto pésimo de siempre." },
+        { c: "Venganza", f: "Donde las dan, las toman.", p: "Prepárate, que el karma te tiene en su lista negra." },
+        { c: "Amistad", f: "Dime con quién andas...", p: "Andar solo a veces es mejor que ir con esos personajes." },
+        { c: "Dinero", f: "El dinero no da la felicidad.", p: "Dijo el que tiene la cuenta corriente a rebosar." },
+        { c: "Justicia", f: "A cada cerdo le llega su San Martín.", p: "Mira el calendario, tu fecha se aproxima." },
+        { c: "Inutilidad", f: "Ni pincha ni corta.", p: "Una descripción perfecta de tu papel en la empresa." },
+        { c: "Sorpresa", f: "Saltó la liebre.", p: "Y tú estabas mirando el móvil, como siempre." },
+        { c: "Obstinación", f: "Sostenella y no enmendalla.", p: "Tu capacidad para insistir en el error es asombrosa." },
+        { c: "Desorden", f: "Cajón desastre.", p: "Así llamas a tu cuarto para no decir que eres un guarro." },
+        { c: "Olvido", f: "Pelillos a la mar.", p: "Claro, olvida que me debes dinero, qué conveniente." },
+        { c: "Exageración", f: "Hacer una montaña de un grano de arena.", p: "Tu drama diario es digno de un Oscar al peor actor." },
+        { c: "Mala Suerte", f: "A perro flaco, todo son pulgas.", p: "Y tú no paras de rascarte, pobre diablo." },
+        { c: "Esfuerzo Baladí", f: "Predicar en el desierto.", p: "Lo que hago yo intentando que entiendas algo básico." },
+        { c: "Incoherencia", f: "Consejos vendo, que para mí no tengo.", p: "Deberías cobrar por las tonterías que recomiendas." },
+        { c: "Envidia", f: "El césped siempre es más verde al otro lado.", p: "Es plástico, pero tu envidia no te deja verlo." },
+        { c: "Fracaso", f: "Ir por lana y salir trasquilado.", p: "Tu última gran idea resumida en una frase." },
+        { c: "Discreción", f: "En boca cerrada no entran moscas.", p: "Aplícatelo y deja de soltar perlas." },
+        { c: "Hipocresía", f: "Ver la paja en el ojo ajeno.", p: "Y no ver la viga que tienes tú, pedazo de cínico." },
+        { c: "Oportunidad", f: "El tren solo pasa una vez.", p: "Y tú estabas en la cafetería de la estación." },
+        { c: "Fatalismo", f: "Cualquier día nos pilla un coche.", p: "Con ese ánimo, casi mejor que te pille hoy." },
+        { c: "Ambición", f: "El que quiere azul celeste...", p: "Que aprenda a mezclar pintura y deje de quejarse." },
+        { c: "Engaño", f: "Dar gato por liebre.", p: "Lo que te hicieron cuando compraste ese curso online." },
+        { c: "Exceso", f: "Lo poco agrada, lo mucho enfada.", p: "Como tus visitas, que siempre duran demasiado." },
+        { c: "Ilusión", f: "Cuentos chinos.", p: "Tu explicación de por qué llegaste tarde anoche." },
+        { c: "Improvisación", f: "Sobre la marcha.", p: "La frase de cabecera de los que no tienen un plan B." },
+        { c: "Liderazgo", f: "Muchos jefes y pocos indios.", p: "En esta oficina sobran corbatas y falta trabajo." },
+        { c: "Final", f: "Apaga y vámonos.", p: "La mejor frase de esta lista. Por fin se acaba esto." },
+        { c: "Supervivencia", f: "Sálvese quien pueda.", p: "Tu estrategia habitual cuando hay que fregar los platos." },
+        { c: "Confusión", f: "No sabe ni por dónde le da el aire.", p: "Una definición científica de tu estado mental actual." },
+        { c: "Lentitud", f: "Va a paso de tortuga.", p: "Y la tortuga tiene más motivación que tú." },
+        { c: "Despilfarro", f: "Tirar la casa por la ventana.", p: "Lo que haces cada vez que cobras la nómina." },
+        { c: "Cansancio", f: "Estoy para el arrastre.", p: "Llevas así desde el lunes a las nueve de la mañana." },
+        { c: "Mala Fe", f: "A río revuelto, ganancia de pescadores.", p: "Te encanta que todo arda para ver qué pillas." },
+        { c: "Cobardía", f: "Escurrir el bulto.", p: "Tu deporte olímpico favorito, medalla de oro asegurada." },
+        { c: "Apatía", f: "Me da lo mismo ocho que ochenta.", p: "Tu nivel de compromiso con cualquier causa social." },
+        { c: "Inmediatez", f: "Aquí te pillo, aquí te mato.", p: "Tu filosofía para acabar las tareas del trabajo." },
+        { c: "Misterio", f: "Nadie sabe nada.", p: "Especialmente tú, que vives en la inopia absoluta." },
+        { c: "Orgullo", f: "A mucha honra.", p: "Estar orgulloso de ser un vago tiene su mérito." },
+        { c: "Sinceridad", f: "Al pan, pan y al vino, vino.", p: "Y a tu cara un poco de agua fría, que estás dormido." },
+        { c: "Falsedad", f: "Vender humo.", p: "Eres el CEO de una empresa que no fabrica nada." },
+        { c: "Desastre", f: "Ir de Guatemala a Guatepeor.", p: "Tu historial de relaciones amorosas en una frase." },
+        { c: "Incoherencia", f: "Ni son todos los que están...", p: "Pero tú sí estás en todas las listas de pesados." },
+        { c: "Tiempo", f: "Dar tiempo al tiempo.", p: "El tiempo ya se ha cansado de esperarte." },
+        { c: "Misterio", f: "A saber.", p: "La respuesta que usas cuando no tienes ni idea." },
+        { c: "Conformismo", f: "Algo es algo.", p: "Tu lema para celebrar fracasos mediocres." },
+        { c: "Rapidez", f: "Visto y no visto.", p: "Como tu motivación tras los propósitos de año nuevo." },
+        { c: "Mediocridad", f: "Ni chicha ni limoná.", p: "Esa es la definición de tu personalidad un martes." },
+        // --- BLOQUE DE RELLENO SOCIAL (Clásicos del ascensor) ---
+        { c: "Clima", f: "Parece que está refrescando.", p: "Gracias, hombre del tiempo. No lo había notado al quedárseme los dedos azules." },
+        { c: "Evasión", f: "Ya si eso.", p: "La unidad de tiempo más indeterminada del universo. O sea: nunca." },
+        { c: "Falsedad", f: "Bueno, nos llamamos.", p: "Tú no tienes mi número y yo he bloqueado el tuyo. Un plan sin fisuras." },
+        { c: "Funeral", f: "No somos nadie.", p: "Tú especialmente. Eres un extra en el fondo de tu propia vida." },
+        { c: "Resignación", f: "Vamos tirando.", p: "Dijo el carro viejo antes de que se le soltara una rueda en mitad de la cuesta." },
+        { c: "Inacción", f: "Vamos viendo.", p: "Mirar cómo los problemas crecen sin hacer nada al respecto también es un hobby." },
+        { c: "Inseguridad", f: "¿Sabes lo que quiero decir?", p: "Ni tú lo sabes, por eso buscas desesperadamente mi aprobación." },
+        { c: "Clima", f: "Es que este tiempo es muy traicionero.", p: "El tiempo no te debe nada. Eres tú que no sabes vestirte." },
+        { c: "Falsedad", f: "A ver si nos vemos con más calma.", p: "La calma llegará cuando aceptes que no nos vamos a ver." },
+        { c: "Salud", f: "Mientras haya salud...", p: "Dijo el que no tiene ni un euro pero se consuela con no tener fiebre." },
+        { c: "Compromiso", f: "Te digo algo.", p: "Ese algo será un silencio atronador que durará décadas." },
+        { c: "Vacío", f: "Es lo que tiene.", p: "¿El qué? ¿La vida? ¿El café? No has dicho absolutamente nada." },
+        { c: "Inacción", f: "Bueno, ya se verá.", p: "O sea, que no vas a mover un dedo hasta que el problema explote." },
+        { c: "Falsedad", f: "Me lo apunto.", p: "Lo que dices mientras buscas mentalmente la papelera más cercana." },
+        { c: "Destino", f: "Es ley de vida.", p: "Una forma elegante de decir que todo se va al traste." },
+        { c: "Evasión", f: "No me quiero comprometer.", p: "Porque en el fondo sabes que vas a fallar estrepitosamente." },
+        { c: "Conversación", f: "Yo por no callar...", p: "Lo sabemos. Llevas quince minutos soltando bobadas." },
+        { c: "Consuelo", f: "Podría ser peor.", p: "El consuelo favorito de los que ya están en el fondo del pozo." },
+        { c: "Falsedad", f: "A ver si quedamos y nos ponemos al día.", p: "Traducción: prefiero que me atropelle un camión antes que tomar café contigo." },
+        { c: "Indiferencia", f: "Me da igual una cosa que otra.", p: "Tu falta de criterio es solo superada por tu pereza." },
+        { c: "Salud", f: "Lo importante es que estemos bien.", p: "Dijo el que no tiene ni un euro para pagar el alquiler." },
+        { c: "Duda", f: "No sé yo qué decirte...", p: "Pues no digas nada y nos ahorramos todos este momento." },
+        { c: "Evasión", f: "Ya te iré contando.", p: "Esperaré sentado, porque sospecho que el cuento será muy corto." },
+        { c: "Cierre", f: "En fin, qué le vamos a hacer.", p: "La frase definitiva para rendirse con estilo." },
+        { c: "Oficina", f: "Hay que buscar sinergias.", p: "Palabra de moda para decir que vais a trabajar el doble por lo mismo." },
+        { c: "Inseguridad", f: "Si tú lo dices...", p: "O sea, que no estás de acuerdo pero no tienes valor para rebatirlo." },
+        { c: "Relatividad", f: "Todo es relativo.", p: "Sobre todo tu capacidad para decir algo con sentido." },
+        { c: "Tiempo", f: "Las horas pasan volando.", p: "Sobre todo cuando no estás haciendo nada productivo." },
+        { c: "Inacción", f: "Eso ya lo veremos sobre la marcha.", p: "Improvisar el desastre siempre ha sido tu especialidad." },
+        { c: "Sabiduría", f: "Si quieres, puedes.", p: "El eslogan favorito de los que nunca han tenido un problema real." },
+        
+        { c: "Clima", f: "A ver si llueve ya, que falta hace.", p: "Te importa la sequía lo mismo que la física cuántica, pero queda bien decirlo." },
+        { c: "Clima", f: "Con este sol no se puede ni andar.", p: "Si llueve, te quejas; si hace sol, te quejas. El caso es no estar contento." },
+        { c: "Tiempo", f: "Parece que fue ayer cuando estábamos en Navidad.", p: "Se llama cronología básica, pero gracias por el recordatorio existencial." },
+        { c: "Tiempo", f: "Ya no queda nada para el fin de semana.", p: "Es lunes por la mañana. Tu optimismo es, sencillamente, agotador." },
+        { c: "Salud", f: "Hay un virus muy malo por ahí.", p: "Sí, se llama 'socializar' y tú lo estás contagiando ahora mismo." },
+        { c: "Rutina", f: "Aquí, como siempre.", p: "Una frase que resume tu falta de ambición y de novedades en la vida." },
+        { c: "Evasión", f: "Luego si eso hablamos.", p: "Ese 'luego' es un agujero negro donde mueren todas tus promesas." },
+        { c: "Inacción", f: "Habrá que pensárselo.", p: "Pensar no es lo tuyo, mejor sigue ignorando el problema." },
+
+        { c: "Cierre", f: "Venga, que sea para bien.", p: "Lo dices cuando quieres cortar la conversación y no sabes cómo." },
+        { c: "Inseguridad", f: "Digo yo, ¿no?", p: "Buscas validación hasta para decir que el café está caliente." },
+        { c: "Falsedad", f: "Tenemos que hacer algo un día de estos.", p: "Ese día no existe en el calendario gregoriano." },
+        { c: "Rutina", f: "Lo de todos los días.", p: "Si tu vida fuera una película, el público pediría que le devuelvan el dinero." },
+        { c: "Clima", f: "Dicen que el fin de semana despeja.", p: "Tu única fuente de información fiable es el telediario de las tres." },
+        
+        { c: "Fatalismo", f: "Es lo que toca.", p: "La frase oficial de los que han dejado de luchar contra la corriente." },
+
+        { c: "Tiempo", f: "¡Cómo crecen los niños!", p: "Se llama biología. No esperabas que se quedaran de bolsillo, ¿verdad?" },
+        { c: "Evasión", f: "Ya te diré algo cuando sepa algo.", p: "Un bucle de incertidumbre perfecto para que no te vuelva a preguntar." },
+        { c: "Conversación", f: "¡Qué cosas tienes!", p: "La respuesta estándar cuando no has escuchado nada de lo que te han dicho." },
+
+        { c: "Dramatismo", f: "No ganamos para sustos.", p: "Tu vida es tan emocionante como ver crecer el césped, deja de exagerar." },
+        { c: "Misterio", f: "Ya se sabe cómo son estas cosas.", p: "No, no lo sabemos. Explícate o calla para siempre." },
+        { c: "Salud", f: "Lo importante es ir tirando.", p: "Como un fardo de paja por un barranco, así vas tú." },
+
+        { c: "Evasión", f: "Si eso, ya me comentas.", p: "Esperaré sentado a que me comentes cómo te ha ido el ignorarme." },
+        { c: "Falsedad", f: "Te llamo y quedamos para comer.", p: "La mayor mentira contada desde que el hombre descubrió el fuego." },
+        { c: "Inercia", f: "Pues nada, aquí seguimos.", p: "Ocupando espacio y consumiendo oxígeno sin aportar mucho más." },
+        { c: "Inseguridad", f: "Yo no sé qué decirte, la verdad.", p: "Pues el silencio era una opción maravillosa y la has desperdiciado." },
+        { c: "Final", f: "Venga, que tengas buen día.", p: "Traducción: 'Por fin se abre la puerta y me puedo ir'." }
+
+        
+    ];
+
+    function generar() {
+        if (vistasIndices.length === inventario.length) {
+            vistasIndices = [];
+            alert("Has vaciado el oráculo. Reiniciando.");
+        }
+        let r;
+        do { r = Math.floor(Math.random() * inventario.length); } while (vistasIndices.includes(r));
+        vistasIndices.push(r);
+        
+        const item = inventario[r];
+        const fraseTexto = `"${item.f}"`;
+        const pullitaTexto = item.p;
+        
+        document.getElementById('categoria').innerText = item.c;
+        document.getElementById('frase').innerText = fraseTexto;
+        document.getElementById('pullita').innerText = pullitaTexto;
+        document.getElementById('vistas').innerText = `Vaciado: ${vistasIndices.length}/${inventario.length}`;
+        
+        const shareBtn = document.getElementById('share-btn');
+        shareBtn.style.display = "block";
+        
+        // Función de compartir mejorada
+        shareBtn.onclick = function() {
+            // El texto que se enviará por WhatsApp
+            const appUrl = "https://seapartagenero.netlify.app/frasesvacias.html";
+            const fullText = `🔮 *Oráculo de la Nada*\n\n${fraseTexto}\n\n_${pullitaTexto}_\n\n👇 más frases vacías aquí:\n${appUrl}`;
+            
+            if (navigator.share) {
+                navigator.share({ 
+                    text: fullText 
+                }).catch(console.error);
+            } else {
+                const waUrl = "https://whatsapp.com" + encodeURIComponent(fullText);
+                window.location.href = waUrl;
+            }
+        };
+    }
+</script>
+
+</body>
+</html>
