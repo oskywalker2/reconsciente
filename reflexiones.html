@@ -550,6 +550,9 @@ show(0);
         list = [{t:"yo", q:"Hazlo diferente. Busca tu placer antes", b:null,
                  r:"<strong>Tus dos frases para este momento.</strong> Hazlo diferente. Busca tu placer antes.", s:[]}].concat(QUOTES);
         show(0);
+    } else {
+        list = QUOTES.slice();
+        show(Math.floor(Math.random() * QUOTES.length));
     }
 })();
 </script>
