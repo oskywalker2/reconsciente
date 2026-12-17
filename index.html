@@ -15,122 +15,49 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Reconsciente">
     <style>
-        :root {
-            --gold: #fbc531;
-            --bg: #121212;
-            --card: #2c343e;
-            --violet: #4834d4;
-        }
+        :root { --gold: #c9a227; --bg: #141414; --ink: #d8d8d8; --muted: #8a8a8a; --line: #2b2b2b; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: Georgia, serif;
-            background: var(--bg);
-            color: #e0e0e0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 2.2rem 1rem 3rem;
+            font-family: Georgia, serif; background: var(--bg); color: var(--ink);
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            padding: 3rem 1rem 3rem;
         }
-        header { text-align: center; margin-bottom: 1.6rem; }
-        header h1 {
-            color: #fff;
-            font-size: 1.6rem;
-            font-weight: normal;
-            letter-spacing: 1px;
-            line-height: 1.2;
-        }
+        header { text-align: center; margin-bottom: 2.4rem; }
+        header h1 { color: #eee; font-size: 1.7rem; font-weight: normal; letter-spacing: 1px; }
         header h1 em { color: var(--gold); font-style: normal; }
-        header p {
-            font-family: sans-serif;
-            font-size: 0.8rem;
-            color: #85929e;
-            margin-top: 0.45rem;
-            letter-spacing: 0.4px;
-        }
+        header p { font-family: sans-serif; font-size: 0.82rem; color: var(--muted); margin-top: 0.5rem; }
         .grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.1rem;
-            width: 100%;
-            max-width: 340px;
-        }
-        @media (min-width: 760px) {
-            .grid {
-                grid-template-columns: repeat(2, 1fr);
-                max-width: 720px;
-                gap: 1.4rem;
-            }
-            header h1 { font-size: 2rem; }
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem;
+            width: 100%; max-width: 520px;
         }
         .tile {
-            display: block;
-            position: relative;
-            aspect-ratio: 1 / 1;
-            border-radius: 28px;
-            overflow: hidden;
-            text-decoration: none;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 0.9rem; padding: 1.8rem 0.6rem 1.5rem;
+            border: 1px solid var(--line); border-radius: 10px;
+            text-decoration: none; color: var(--ink);
+            transition: border-color 0.2s ease;
             -webkit-tap-highlight-color: transparent;
         }
-        a.tile:hover, a.tile:focus-visible {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 30px 60px rgba(0,0,0,0.85);
-            outline: none;
-        }
-        a.tile:active { transform: scale(0.97); }
-        .tile svg { display: block; width: 100%; height: 100%; }
+        a.tile:hover, a.tile:focus-visible { border-color: #4a4a4a; outline: none; }
+        .tile-oracle { background: rgba(201,162,39,0.05); }
+        .tile-reflex { background: rgba(122,111,208,0.06); }
+        .tile-mision { background: rgba(194,112,61,0.06); }
+        .tile-bcn { background: rgba(79,157,143,0.06); }
+        .tile-oracle .word em, .tile-oracle .word { color: #d8c690; }
+        .tile-reflex .word { color: #b3abdf; }
+        .tile-mision .word { color: #d9a37e; }
+        .tile-bcn .word { color: #93c4ba; }
+        .tile svg { width: 48px; height: 48px; }
         .tile .word {
-            position: absolute;
-            left: 0; right: 0; bottom: 1.1rem;
-            text-align: center;
-            font-family: sans-serif;
-            font-size: 0.85rem;
-            font-weight: bold;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.92);
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
-            pointer-events: none;
+            font-family: sans-serif; font-size: 0.8rem; letter-spacing: 2px;
+            text-transform: uppercase; color: #bdbdbd; text-align: center;
         }
         .tile .word em { color: var(--gold); font-style: normal; }
-        /* Oráculo: noche dorada */
-        .tile-oracle { background: radial-gradient(circle at 50% 30%, #3a2f10 0%, #1a1408 45%, #0d0b06 100%); }
-        /* Reflexiones: amanecer violeta y dorado */
-        .tile-reflex { background: linear-gradient(180deg, #1b1040 0%, #4834d4 55%, #fbc531 130%); }
-        /* Misión Cumplida: luz cálida */
-        .tile-mision { background: radial-gradient(circle at 50% 30%, #3a2a10 0%, #171006 50%, #0d0b06 100%); }
-        /* BCN gratis: mar y sol de Barcelona */
-        .tile-bcn { background: radial-gradient(circle at 50% 28%, #0f4a44 0%, #0a2e2c 55%, #071a19 100%); }
         footer a { color: var(--gold); }
         footer {
-            margin-top: 2.2rem;
-            font-size: 0.7rem;
-            color: #4b5563;
-            text-align: center;
-            max-width: 480px;
-            line-height: 1.6;
+            margin-top: 2.6rem; font-size: 0.72rem; color: #5c5c5c; text-align: center;
+            max-width: 480px; line-height: 1.6; font-family: sans-serif;
         }
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.25; }
-            50% { opacity: 1; }
-        }
-        @keyframes floaty {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
-        }
-        @keyframes rays {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .star { animation: twinkle 2.6s ease-in-out infinite; }
-        .star.s2 { animation-delay: 0.7s; }
-        .star.s3 { animation-delay: 1.3s; }
-        .star.s4 { animation-delay: 1.9s; }
-        .ball { animation: floaty 5s ease-in-out infinite; }
-        .sunrays { animation: rays 60s linear infinite; transform-origin: 200px 190px; }
-        .glow-pulse { animation: twinkle 4s ease-in-out infinite; }
     </style>
 </head>
 <body>
@@ -142,244 +69,23 @@
 
 <main class="grid">
 
-    <!-- 1. El Oráculo de la Nada -->
     <a class="tile tile-oracle" href="frasesvacias.html" aria-label="El Oráculo de la Nada">
-        <svg viewBox="0 0 400 400" role="img" aria-hidden="true">
-            <defs>
-                <radialGradient id="ballGlow" cx="50%" cy="42%" r="55%">
-                    <stop offset="0%" stop-color="#fbc531" stop-opacity="0.55"/>
-                    <stop offset="55%" stop-color="#fbc531" stop-opacity="0.12"/>
-                    <stop offset="100%" stop-color="#fbc531" stop-opacity="0"/>
-                </radialGradient>
-                <radialGradient id="ballGlass" cx="38%" cy="32%" r="75%">
-                    <stop offset="0%" stop-color="#fff8e0" stop-opacity="0.9"/>
-                    <stop offset="35%" stop-color="#fbc531" stop-opacity="0.55"/>
-                    <stop offset="75%" stop-color="#8a6d1a" stop-opacity="0.85"/>
-                    <stop offset="100%" stop-color="#241c05" stop-opacity="0.95"/>
-                </radialGradient>
-                <linearGradient id="standGold" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ffe27a"/>
-                    <stop offset="50%" stop-color="#fbc531"/>
-                    <stop offset="100%" stop-color="#8a6d1a"/>
-                </linearGradient>
-            </defs>
-
-            <!-- luna creciente -->
-            <path d="M 318 62 A 34 34 0 1 0 318 128 A 27 27 0 1 1 318 62 Z" fill="#fbc531" opacity="0.9"/>
-
-            <!-- estrellas -->
-            <g fill="#ffe27a">
-                <path class="star" d="M 70 70 l 4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z"/>
-                <path class="star s2" d="M 330 180 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z"/>
-                <path class="star s3" d="M 52 200 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z"/>
-                <path class="star s4" d="M 300 250 l 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/>
-                <circle class="star s2" cx="120" cy="52" r="2.5"/>
-                <circle class="star s4" cx="262" cy="46" r="2"/>
-                <circle class="star" cx="355" cy="120" r="2.5"/>
-                <circle class="star s3" cx="90" cy="290" r="2"/>
-            </g>
-
-            <!-- halo de la bola -->
-            <circle cx="200" cy="200" r="118" fill="url(#ballGlow)" class="glow-pulse"/>
-
-            <!-- bola de cristal -->
-            <g class="ball">
-                <circle cx="200" cy="200" r="92" fill="url(#ballGlass)"/>
-                <circle cx="200" cy="200" r="92" fill="none" stroke="#ffe27a" stroke-opacity="0.5" stroke-width="2"/>
-                <!-- brillo -->
-                <ellipse cx="168" cy="162" rx="26" ry="14" fill="#ffffff" opacity="0.55" transform="rotate(-25 168 162)"/>
-                <ellipse cx="150" cy="188" rx="10" ry="6" fill="#ffffff" opacity="0.35" transform="rotate(-25 150 188)"/>
-                <!-- interrogación flotando dentro -->
-                <text x="200" y="232" text-anchor="middle" font-family="Georgia, serif" font-size="92" font-weight="bold" fill="#121212" opacity="0.75">?</text>
-            </g>
-
-            <!-- peana -->
-            <path d="M 118 292 Q 200 322 282 292 L 272 316 Q 200 340 128 316 Z" fill="url(#standGold)"/>
-            <rect x="104" y="312" width="192" height="12" rx="6" fill="url(#standGold)"/>
-            <!-- humo -->
-            <path d="M 150 330 q 12 -14 26 -4 q 14 10 28 0" fill="none" stroke="#fbc531" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
-            <path d="M 220 336 q 12 -14 26 -4" fill="none" stroke="#fbc531" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round"/>
-        </svg>
+        <svg viewBox="0 0 48 48" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="1.6" fill="#c9a227" stroke="none"/></svg>
         <span class="word">Oráculo</span>
     </a>
 
-    <!-- 2. Reflexiones -->
     <a class="tile tile-reflex" href="reflexiones.html" aria-label="Reflexiones">
-        <svg viewBox="0 0 400 400" role="img" aria-hidden="true">
-            <defs>
-                <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#fff8e0"/>
-                    <stop offset="55%" stop-color="#fbc531"/>
-                    <stop offset="100%" stop-color="#fbc531" stop-opacity="0.15"/>
-                </radialGradient>
-                <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#7ef0c1"/>
-                    <stop offset="100%" stop-color="#2e9e6b"/>
-                </linearGradient>
-                <linearGradient id="mirrorGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#c9b8ff"/>
-                    <stop offset="100%" stop-color="#4834d4"/>
-                </linearGradient>
-            </defs>
-
-            <!-- rayos del amanecer -->
-            <g class="sunrays" stroke="#fbc531" stroke-width="5" stroke-linecap="round" opacity="0.55">
-                <line x1="200" y1="52" x2="200" y2="92"/>
-                <line x1="200" y1="288" x2="200" y2="328"/>
-                <line x1="62" y1="190" x2="102" y2="190"/>
-                <line x1="298" y1="190" x2="338" y2="190"/>
-                <line x1="102" y1="92" x2="130" y2="120"/>
-                <line x1="270" y1="260" x2="298" y2="288"/>
-                <line x1="298" y1="92" x2="270" y2="120"/>
-                <line x1="130" y1="260" x2="102" y2="288"/>
-            </g>
-
-            <!-- sol -->
-            <circle cx="200" cy="190" r="72" fill="url(#sunCore)"/>
-            <circle cx="200" cy="190" r="72" fill="none" stroke="#fff8e0" stroke-opacity="0.6" stroke-width="2"/>
-
-            <!-- horizonte / espejo de agua -->
-            <ellipse cx="200" cy="308" rx="150" ry="26" fill="#ffffff" opacity="0.14"/>
-            <ellipse cx="200" cy="322" rx="110" ry="16" fill="#fbc531" opacity="0.22"/>
-
-            <!-- hoja que brota del sol -->
-            <g transform="translate(200 190)">
-                <path d="M 0 0 C 34 -52 78 -58 92 -46 C 78 -8 34 6 0 0 Z" fill="url(#leafGrad)"/>
-                <path d="M 4 -4 C 30 -30 58 -40 82 -42" fill="none" stroke="#0d3b26" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M 0 0 C -34 -52 -78 -58 -92 -46 C -78 -8 -34 6 0 0 Z" fill="url(#leafGrad)" opacity="0.9"/>
-                <path d="M -4 -4 C -30 -30 -58 -40 -82 -42" fill="none" stroke="#0d3b26" stroke-width="2.5" stroke-linecap="round"/>
-            </g>
-
-            <!-- brillo interior del sol -->
-            <circle cx="200" cy="190" r="46" fill="#fff8e0" opacity="0.16"/>
-            <circle cx="200" cy="190" r="46" fill="none" stroke="#fff8e0" stroke-opacity="0.35" stroke-width="2"/>
-
-            <!-- pájaros -->
-            <g stroke="#fff8e0" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.85">
-                <path d="M 84 118 q 8 -8 16 0 q 8 -8 16 0"/>
-                <path d="M 292 96 q 7 -7 14 0 q 7 -7 14 0"/>
-                <path d="M 322 150 q 6 -6 12 0 q 6 -6 12 0"/>
-            </g>
-        </svg>
+        <svg viewBox="0 0 48 48" fill="none" stroke="#7a6fd0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17h24M12 24h17M12 31h21"/></svg>
         <span class="word"><em>Re</em>flexiones</span>
     </a>
 
-    <!-- 3. Misión Cumplida -->
     <a class="tile tile-mision" href="mision-cumplida.html" aria-label="Misión Cumplida">
-        <svg viewBox="0 0 400 400" role="img" aria-hidden="true">
-            <defs>
-                <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#fbc531" stop-opacity="0.55"/>
-                    <stop offset="55%" stop-color="#fbc531" stop-opacity="0.14"/>
-                    <stop offset="100%" stop-color="#fbc531" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="waxGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#d9c27a"/>
-                    <stop offset="45%" stop-color="#fff8e0"/>
-                    <stop offset="100%" stop-color="#c9a94f"/>
-                </linearGradient>
-                <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fff8e0"/>
-                    <stop offset="55%" stop-color="#fbc531"/>
-                    <stop offset="100%" stop-color="#e07b00"/>
-                </linearGradient>
-            </defs>
-
-            <!-- halo de la llama -->
-            <circle cx="200" cy="158" r="105" fill="url(#flameGlow)" class="glow-pulse"/>
-
-            <!-- llamas -->
-            <g class="ball">
-                <path d="M 200 82 C 216 108 228 126 228 148 A 28 28 0 1 1 172 148 C 172 126 184 108 200 82 Z" fill="url(#flameGrad)"/>
-                <path d="M 200 122 C 208 134 213 142 213 152 A 13 13 0 1 1 187 152 C 187 142 192 134 200 122 Z" fill="#fff8e0" opacity="0.9"/>
-            </g>
-
-            <!-- mecha -->
-            <rect x="197" y="172" width="6" height="14" rx="3" fill="#2b2118"/>
-
-            <!-- vela -->
-            <rect x="176" y="186" width="48" height="118" rx="10" fill="url(#waxGrad)"/>
-            <ellipse cx="200" cy="186" rx="24" ry="6" fill="#fff8e0" opacity="0.85"/>
-            <!-- gota de cera -->
-            <path d="M 222 210 q 6 18 0 26 q -6 -8 0 -26 Z" fill="#fff8e0" opacity="0.7"/>
-
-            <!-- plato -->
-            <ellipse cx="200" cy="316" rx="82" ry="12" fill="none" stroke="#fbc531" stroke-opacity="0.55" stroke-width="3"/>
-            <ellipse cx="200" cy="312" rx="62" ry="8" fill="#fbc531" opacity="0.18"/>
-
-            <!-- chispas -->
-            <g fill="#ffe27a">
-                <circle class="star" cx="96" cy="110" r="3"/>
-                <circle class="star s2" cx="312" cy="120" r="3"/>
-                <circle class="star s3" cx="330" cy="230" r="2.5"/>
-                <circle class="star s4" cx="76" cy="240" r="2.5"/>
-                <circle class="star s2" cx="140" cy="70" r="2"/>
-                <circle class="star s4" cx="268" cy="66" r="2"/>
-            </g>
-        </svg>
+        <svg viewBox="0 0 48 48" fill="none" stroke="#c2703d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8c4 6 7 9.5 7 14a7 7 0 0 1-14 0c0-4.5 3-8 7-14z"/><path d="M16 40h16"/></svg>
         <span class="word">Misión <em>Cumplida</em></span>
     </a>
 
-    <!-- 4. BCN gratis -->
     <a class="tile tile-bcn" href="bcn-gratis.html" aria-label="BCN gratis">
-        <svg viewBox="0 0 400 400" role="img" aria-hidden="true">
-            <defs>
-                <radialGradient id="bcnSun" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#fff8e0"/>
-                    <stop offset="55%" stop-color="#fbc531"/>
-                    <stop offset="100%" stop-color="#fbc531" stop-opacity="0.15"/>
-                </radialGradient>
-                <linearGradient id="bcnTicket" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ffe27a"/>
-                    <stop offset="50%" stop-color="#fbc531"/>
-                    <stop offset="100%" stop-color="#d9a514"/>
-                </linearGradient>
-            </defs>
-
-            <!-- rayos del sol -->
-            <g class="sunrays" stroke="#fbc531" stroke-width="5" stroke-linecap="round" opacity="0.55">
-                <line x1="200" y1="38" x2="200" y2="66"/>
-                <line x1="200" y1="128" x2="200" y2="156"/>
-                <line x1="122" y1="97" x2="150" y2="97"/>
-                <line x1="250" y1="97" x2="278" y2="97"/>
-                <line x1="145" y1="42" x2="165" y2="62"/>
-                <line x1="235" y1="132" x2="255" y2="152"/>
-                <line x1="255" y1="42" x2="235" y2="62"/>
-                <line x1="165" y1="132" x2="145" y2="152"/>
-            </g>
-
-            <!-- sol -->
-            <circle cx="200" cy="97" r="34" fill="url(#bcnSun)"/>
-            <circle cx="200" cy="97" r="34" fill="none" stroke="#fff8e0" stroke-opacity="0.6" stroke-width="2"/>
-
-            <!-- entrada / ticket -->
-            <g class="ball">
-                <rect x="62" y="196" width="276" height="112" rx="16" fill="url(#bcnTicket)"/>
-                <rect x="62" y="196" width="276" height="112" rx="16" fill="none" stroke="#ffe27a" stroke-opacity="0.6" stroke-width="2"/>
-                <!-- troquelado -->
-                <line x1="138" y1="200" x2="138" y2="304" stroke="#121212" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="7 6"/>
-                <circle cx="138" cy="196" r="11" fill="#0a2e2c"/>
-                <circle cx="138" cy="308" r="11" fill="#0a2e2c"/>
-                <!-- estrella del talón -->
-                <path d="M 100 238 l 5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 Z" fill="#121212" opacity="0.75"/>
-                <!-- 0 € -->
-                <text x="246" y="272" text-anchor="middle" font-family="Georgia, serif" font-size="62" font-weight="bold" fill="#121212">0 €</text>
-            </g>
-
-            <!-- mar -->
-            <g stroke="#7ef0c1" stroke-width="3" stroke-linecap="round" opacity="0.45" fill="none">
-                <path d="M 90 336 q 20 -10 40 0 q 20 10 40 0 q 20 -10 40 0 q 20 10 40 0 q 20 -10 40 0"/>
-                <path d="M 120 356 q 20 -8 40 0 q 20 8 40 0 q 20 -8 40 0" opacity="0.6"/>
-            </g>
-
-            <!-- estrellas -->
-            <g fill="#ffe27a">
-                <circle class="star" cx="84" cy="150" r="2.5"/>
-                <circle class="star s2" cx="322" cy="150" r="2.5"/>
-                <circle class="star s3" cx="60" cy="240" r="2"/>
-                <circle class="star s4" cx="344" cy="250" r="2"/>
-            </g>
-        </svg>
+        <svg viewBox="0 0 48 48" fill="none" stroke="#4f9d8f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 40V20a10 10 0 0 1 20 0v20"/><path d="M10 40h28"/></svg>
         <span class="word">BCN <em>gratis</em></span>
     </a>
 
