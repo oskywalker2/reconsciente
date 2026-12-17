@@ -107,6 +107,8 @@
         button.nav:hover { background: #fff; color: var(--card); }
         button.nav.gold { border-color: var(--gold); color: var(--gold); }
         button.nav.gold:hover { background: var(--gold); color: #121212; }
+        .lapidarias { text-align: center; margin: 2.5rem auto 0; max-width: 760px; }
+        .lapidarias p { color: var(--gold); font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: bold; line-height: 1.25; margin: 0.2rem 0; letter-spacing: 0.5px; }
         .themes { max-width: 760px; margin: 3rem auto 0; text-align: center; }
         .themes h2 { color: var(--gold); font-size: 1.4rem; margin: 0 0 0.4rem; }
         .themes .sub { font-family: sans-serif; font-size: 0.9rem; color: var(--muted); margin: 0 0 1.25rem; }
@@ -141,6 +143,11 @@
     </style>
 </head>
 <body>
+
+<header class="lapidarias">
+    <p>Hazlo diferente</p>
+    <p>Busca tu placer antes</p>
+</header>
 
 <main>
     <div class="quote-card" id="card">
@@ -363,8 +370,9 @@ const QUOTES = [
 {t:"cambio", q:"no tengo tiempo para cosas que no tienen alma", b:"Charles Bukowski", r:"<strong>No tengo tiempo para cosas que no tienen alma.</strong> El tiempo es lo único que no vuelve, y gastarlo en lo que no tiene alma es regalarlo. Elegir con alma es elegir con el cuerpo entero. ¿Qué cosa sin alma llevas atendiendo como si fuera urgente?", s:[["The Pleasures of the Damned: Selected Poems 1951–1993","Charles Bukowski",null,"relacionado",0],["Factótum","Charles Bukowski",null,"relacionado",0]]},
 {t:"atencion", q:"En la presencia se encuentra la esencia", b:null, r:"<strong>En la presencia se encuentra la esencia.</strong> No en el pasado ni en el futuro: en estar aquí, ahora, entero. La esencia no se busca; se encuentra estando. ¿Estás presente ahora mismo, o estás en otro lado?", s:[["El poder del ahora","Eckhart Tolle",null,"relacionado",0],["Donde quiera que vayas, ahí estás","Jon Kabat-Zinn",null,"relacionado",0],["Stop Letting Your Mind Control You: The Secret Power of Presence","Eckhart Tolle (canal oficial Eckhart Tolle)","https://www.youtube.com/watch?v=7qVRdWy0D0c","video",0]]},
 {t:"musica", q:"Stop quoting me!", b:null, r:"<strong>¡Deja de citarme!</strong> Después de tantas citas, la mejor es la que dice basta: deja de citar y vive. ¿Qué frase de todas estas dejarías de citar para empezar a vivirla?", s:[["Lennon-isms","John Lennon",null,"relacionado",0],["John Lennon: In His Own Words","Ken Lawrence",null,"relacionado",0]]},
-{t:"cambio", q:"La voluntad guiada por el flujo de la vida tiene resultados sorprendentemente poderosos", b:"Michael A. Singer", r:"<strong>Pongo mi voluntad al servicio de lo que está pasando, no en contra.</strong> La voluntad guiada por el flujo de la vida tiene resultados sorprendentemente poderosos. Si la vida pone algo delante de mí y la única razón por la que me resisto es una preferencia personal, suelto la preferencia y dejo que la vida mande.", s:[["El experimento de rendición (The Surrender Experiment)","Michael A. Singer","https://drive.google.com/file/d/1nyNiaDTwlQrdRJgKh-rjAkrqUOL1MXlO/view","origen",1],["La liberación del alma (The Untethered Soul)","Michael A. Singer",null,"relacionado",0]]}
-];;
+{t:"cambio", q:"La voluntad guiada por el flujo de la vida tiene resultados sorprendentemente poderosos", b:"Michael A. Singer", r:"<strong>Pongo mi voluntad al servicio de lo que está pasando, no en contra.</strong> La voluntad guiada por el flujo de la vida tiene resultados sorprendentemente poderosos. Si la vida pone algo delante de mí y la única razón por la que me resisto es una preferencia personal, suelto la preferencia y dejo que la vida mande.", s:[["El experimento de rendición (The Surrender Experiment)","Michael A. Singer","https://drive.google.com/file/d/1nyNiaDTwlQrdRJgKh-rjAkrqUOL1MXlO/view","origen",1],["La liberación del alma (The Untethered Soul)","Michael A. Singer",null,"relacionado",0]]},
+{t:"sociedad", q:"Mucha gente pequeña, en lugares pequeños, haciendo cosas pequeñas, pueden cambiar el mundo", b:"Eduardo Galeano", r:"<strong>Lo pequeño, repetido por mucha gente, deja de ser pequeño.</strong> No hace falta ser grande ni estar en el centro: basta hacer lo que uno puede, donde está, y que muchos hagan lo mismo. ¿Qué cosa pequeña puedes hacer hoy, en tu lugar pequeño?", s:[["El libro de los abrazos","Eduardo Galeano",null,"origen",0],["Las venas abiertas de América Latina","Eduardo Galeano",null,"relacionado",0]]}
+];;;
 
 
 const WIKI = {
