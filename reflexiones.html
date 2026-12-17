@@ -426,7 +426,9 @@ function show(i) {
     art.style.setProperty("--acc", accentVar(idx));
     document.getElementById("quote").textContent = "\u201C" + item.q + "\u201D";
     currentShareText = "\u201C" + item.q + "\u201D" + (item.b ? " \u2014 " + item.b : "");
-    document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent(currentShareText + "\n" + PAGE_URL);
+    const pos = QUOTES.indexOf(item);
+    currentShareUrl = pos >= 0 ? PAGE_URL + "?frase=" + (pos + 1) : PAGE_URL + "?id=OSK";
+    document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent(currentShareText + "\n" + currentShareUrl);
     document.getElementById("by").textContent = item.b ? "\u2014 " + item.b : "";
     document.getElementById("reflection").innerHTML = item.r;
     const resBox = document.getElementById("quoteRes");
@@ -508,12 +510,13 @@ function buildChips() {
 
 const PAGE_URL = "https://oskywalker2.github.io/reconsciente/reflexiones.html";
 let currentShareText = "";
+let currentShareUrl = PAGE_URL;
 let currentShareTitle = "Reflexiones — Se Aparta Género";
 
 function shareCurrent(e) {
     if (navigator.share) {
         if (e) e.preventDefault();
-        navigator.share({ title: currentShareTitle, text: currentShareText, url: PAGE_URL }).catch(function () {});
+        navigator.share({ title: currentShareTitle, text: currentShareText, url: currentShareUrl }).catch(function () {});
     }
     /* Sin navigator.share, el enlace <a> abre wa.me con la frase (href actualizado en show()). */
 }
@@ -539,7 +542,11 @@ show(0);
 <script>
 (function () {
     var params = new URLSearchParams(window.location.search);
-    if (params.get("id") === "OSK") {
+    var n = parseInt(params.get("frase"), 10);
+    if (n >= 1 && n <= QUOTES.length) {
+        list = QUOTES.slice();
+        show(n - 1);
+    } else if (params.get("id") === "OSK") {
         list = [{t:"yo", q:"Hazlo diferente. Busca tu placer antes", b:null,
                  r:"<strong>Tus dos frases para este momento.</strong> Hazlo diferente. Busca tu placer antes.", s:[]}].concat(QUOTES);
         show(0);
