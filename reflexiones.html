@@ -144,11 +144,6 @@
 </head>
 <body>
 
-<header class="lapidarias">
-    <p>Hazlo diferente</p>
-    <p>Busca tu placer antes</p>
-</header>
-
 <main>
     <div class="quote-card" id="card">
         <div class="art" id="art"></div>
@@ -514,5 +509,16 @@ buildChips();
 show(0);
 </script>
 
+
+<script>
+(function () {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("id") === "OSK") {
+        list = [{t:"yo", q:"Hazlo diferente. Busca tu placer antes", b:null,
+                 r:"<strong>Tus dos frases para este momento.</strong> Hazlo diferente. Busca tu placer antes.", s:[]}].concat(QUOTES);
+        show(0);
+    }
+})();
+</script>
 </body>
 </html>
