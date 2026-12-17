@@ -134,6 +134,20 @@
         .quote-res a { color: var(--gold); text-decoration: none; }
         .quote-res a:hover { text-decoration: underline; }
 
+
+        .search { max-width: 760px; margin: 3rem auto 0; text-align: center; }
+        .search h2 { font-size: 1.3rem; color: #fff; margin: 0 0 0.3rem; }
+        .search .sub { font-family: sans-serif; font-size: 0.85rem; color: var(--muted); font-style: italic; margin: 0 0 1rem; }
+        .search-row { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+        .search input { flex: 1 1 260px; max-width: 420px; padding: 0.7rem 1rem; border-radius: 999px; border: 1px solid #3a4552; background: #141a21; color: #fff; font-family: sans-serif; font-size: 1rem; }
+        .search input:focus { outline: none; border-color: var(--gold); }
+        .search-results { list-style: none; padding: 0; margin: 1.2rem auto 0; max-width: 640px; text-align: left; }
+        .search-results li { margin: 0 0 0.5rem; }
+        .search-results button { width: 100%; text-align: left; background: #141a21; border: 1px solid #3a4552; border-radius: 12px; padding: 0.8rem 1rem; color: #e8edf2; font-family: Georgia, serif; font-size: 1rem; cursor: pointer; }
+        .search-results button:hover { border-color: var(--gold); }
+        .search-results .who { display: block; font-family: sans-serif; font-size: 0.8rem; color: var(--gold); margin-top: 0.3rem; }
+        .search-msg { font-family: sans-serif; font-size: 0.9rem; color: var(--muted); margin-top: 1rem; }
+
         footer {
             margin-top: 3rem; font-size: 0.75rem; color: #4b5563;
             text-align: center; max-width: 520px; line-height: 1.6;
@@ -165,6 +179,18 @@
     <h2>Grupos de frases</h2>
     <p class="sub">Diez temas para recorrer las frases por donde quieras empezar.</p>
     <div class="chips" id="chips"></div>
+</section>
+
+
+<section class="search" id="buscador">
+    <h2>Buscar una frase</h2>
+    <p class="sub">Por autor o por palabra clave, en la frase o en la reflexión.</p>
+    <div class="search-row">
+        <input id="searchInput" type="search" placeholder="Ej.: Galeano, miedo, escucha…" aria-label="Buscar por autor o palabra clave">
+        <button class="nav gold" id="searchBtn" type="button">Buscar</button>
+    </div>
+    <p class="search-msg" id="searchMsg"></p>
+    <ul class="search-results" id="searchResults"></ul>
 </section>
 
 <footer>
@@ -518,6 +544,54 @@ show(0);
                  r:"<strong>Tus dos frases para este momento.</strong> Hazlo diferente. Busca tu placer antes.", s:[]}].concat(QUOTES);
         show(0);
     }
+})();
+</script>
+
+<script>
+(function () {
+    function norm(s) {
+        return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    function buscar() {
+        var term = norm(document.getElementById("searchInput").value.trim());
+        var msg = document.getElementById("searchMsg");
+        var ul = document.getElementById("searchResults");
+        ul.innerHTML = "";
+        if (!term) { msg.textContent = ""; return; }
+        var hits = QUOTES.filter(function (item) {
+            var hay = norm(item.q + " " + (item.b || "") + " " + item.r.replace(/<[^>]+>/g, " ") + " " + (THEMES[item.t] ? THEMES[item.t].label : ""));
+            return term.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+        });
+        if (!hits.length) {
+            msg.textContent = "Ninguna frase coincide con esa búsqueda.";
+            return;
+        }
+        msg.textContent = hits.length === 1 ? "Una frase encontrada:" : hits.length + " frases encontradas:";
+        hits.forEach(function (item, i) {
+            var li = document.createElement("li");
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = "«" + item.q + "»";
+            if (item.b) {
+                var who = document.createElement("span");
+                who.className = "who";
+                who.textContent = item.b;
+                btn.appendChild(who);
+            }
+            btn.onclick = function () {
+                list = hits;
+                show(i);
+                document.getElementById("card").scrollIntoView({ behavior: "smooth" });
+            };
+            li.appendChild(btn);
+            ul.appendChild(li);
+        });
+        if (hits.length === 1) { list = hits; show(0); }
+    }
+    document.getElementById("searchBtn").onclick = buscar;
+    document.getElementById("searchInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") buscar();
+    });
 })();
 </script>
 </body>
