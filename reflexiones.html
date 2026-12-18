@@ -109,6 +109,9 @@
         button.nav.gold:hover { background: var(--gold); color: #121212; }
         .lapidarias { text-align: center; margin: 2.5rem auto 0; max-width: 760px; }
         .lapidarias p { color: var(--gold); font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: bold; line-height: 1.25; margin: 0.2rem 0; letter-spacing: 0.5px; }
+        .lap-title { display: block; color: var(--gold); font-size: clamp(1.9rem, 6vw, 2.8rem); font-weight: bold; line-height: 1.15; letter-spacing: 0.5px; }
+        .lap-sub { display: block; color: #e8edf2; font-size: clamp(1rem, 3.2vw, 1.25rem); font-weight: normal; line-height: 1.5; margin-top: 0.55rem; }
+        .lap-sep { display: block; color: var(--gold); font-size: 1rem; margin: 1.6rem 0; }
         .themes { max-width: 760px; margin: 3rem auto 0; text-align: center; }
         .themes h2 { color: var(--gold); font-size: 1.4rem; margin: 0 0 0.4rem; }
         .themes .sub { font-family: sans-serif; font-size: 0.9rem; color: var(--muted); margin: 0 0 1.25rem; }
@@ -424,7 +427,11 @@ function show(i) {
     const art = document.getElementById("art");
     art.innerHTML = SVG[item.t].split("VAR").join(accentVar(idx));
     art.style.setProperty("--acc", accentVar(idx));
-    document.getElementById("quote").textContent = "\u201C" + item.q + "\u201D";
+    if (item.lap) {
+        document.getElementById("quote").innerHTML = item.lap;
+    } else {
+        document.getElementById("quote").textContent = "\u201C" + item.q + "\u201D";
+    }
     currentShareText = "\u201C" + item.q + "\u201D" + (item.b ? " \u2014 " + item.b : "");
     const pos = QUOTES.indexOf(item);
     currentShareUrl = pos >= 0 ? PAGE_URL + "?frase=" + (pos + 1) : PAGE_URL + "?id=OSK";
@@ -474,7 +481,7 @@ function show(i) {
         resBox.appendChild(ul);
     }
     const globalPos = QUOTES.indexOf(item) + 1;
-    document.getElementById("counter").textContent = "Frase " + globalPos + " de " + QUOTES.length + " · " + theme.label;
+    document.getElementById("counter").textContent = item.lap ? "Tus frases para este momento" : "Frase " + globalPos + " de " + QUOTES.length + " · " + theme.label;
 }
 
 function applyFilter(key) {
@@ -547,8 +554,13 @@ show(0);
         list = QUOTES.slice();
         show(n - 1);
     } else if (params.get("id") === "OSK") {
-        list = [{t:"yo", q:"Hazlo diferente. Busca tu placer antes", b:null,
-                 r:"<strong>Tus dos frases para este momento.</strong> Hazlo diferente. Busca tu placer antes.", s:[]}].concat(QUOTES);
+        list = [{t:"yo", q:"Haz lo distinto. Busca tu placer", b:null,
+                 lap:"<span class='lap-title'>Haz lo distinto</span>" +
+                     "<span class='lap-sub'>Busca una manera diferente esta vez, explora.</span>" +
+                     "<span class='lap-sep'>✦</span>" +
+                     "<span class='lap-title'>Busca tu placer</span>" +
+                     "<span class='lap-sub'>Conecta con tu soberanía. Tu bienestar es sagrado. Pide lo que necesites y pon límites sanos.</span>",
+                 r:"", s:[]}].concat(QUOTES);
         show(0);
     } else {
         list = QUOTES.slice();
