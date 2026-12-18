@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viaje a Colombia</title>
+<style>
+  :root{--bg:#f7f3ea;--card:#fffdf7;--ink:#263238;--muted:#6b7a80;--accent:#b7791f;--accent2:#2e7d6b;--line:#e4dcc8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(135deg,#14532d,#2e7d6b 55%,#b7791f);color:#fff;padding:2.2rem 1.2rem 1.8rem;text-align:center}
+  header h1{margin:0;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:.5px}
+  header p{margin:.4rem 0 0;opacity:.92;font-style:italic}
+  main{max-width:860px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.3rem 1.4rem;margin:1.1rem 0;box-shadow:0 2px 10px rgba(60,50,20,.06)}
+  h2{margin:.1rem 0 .8rem;font-size:1.35rem;color:var(--accent2)}
+  section>h2{cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+  section>h2::after{content:'▾';font-size:1rem;color:var(--accent);transition:transform .25s;flex:none}
+  section.collapsed>h2{margin-bottom:.1rem}
+  section.collapsed>h2::after{transform:rotate(-90deg)}
+  section.collapsed>*:not(h2){display:none}
+  h3{margin:1rem 0 .4rem;font-size:1.05rem;color:var(--accent)}
+  ul{margin:.4rem 0 .8rem;padding-left:1.3rem}
+  li{margin:.3rem 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  .conv{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:end}
+  @media(max-width:560px){.conv{grid-template-columns:1fr}}
+  label{font-family:sans-serif;font-size:.82rem;color:var(--muted);display:block;margin-bottom:.3rem}
+  input[type=number],input[type=text],textarea{width:100%;padding:.75rem .9rem;border:1px solid var(--line);border-radius:10px;font-size:1.15rem;font-family:sans-serif;background:#fff;color:var(--ink)}
+  textarea{font-size:1rem;font-family:Georgia,serif;min-height:90px;resize:vertical}
+  .swap{font-size:1.5rem;text-align:center;color:var(--accent);padding-bottom:.6rem}
+  .rate-row{display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;margin-top:1rem}
+  .rate-row .grow{flex:1;min-width:180px}
+  button{background:var(--accent2);color:#fff;border:none;border-radius:999px;padding:.7rem 1.4rem;font-size:1rem;cursor:pointer;font-family:sans-serif}
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:transparent;color:var(--accent2);border:1.5px solid var(--accent2)}
+  .quick{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}
+  .quick button{background:#efe7d2;color:var(--ink);padding:.45rem .9rem;font-size:.9rem}
+  [contenteditable=true]{outline:none;border-radius:8px;padding:.15rem .3rem;margin:-.15rem -.3rem}
+  [contenteditable=true]:hover{background:#fbf6e7}
+  [contenteditable=true]:focus{background:#fdf3d8;box-shadow:0 0 0 2px var(--accent)}
+  .edit-hint{font-family:sans-serif;font-size:.8rem;color:var(--muted);text-align:center;margin:.8rem 0 0}
+  .comment{border-top:1px solid var(--line);padding:.8rem 0}
+  .comment .who{font-family:sans-serif;font-size:.85rem;color:var(--accent);font-weight:bold}
+  .comment .when{font-family:sans-serif;font-size:.78rem;color:var(--muted)}
+  .comment p{margin:.3rem 0 0;white-space:pre-wrap}
+  .comment .del{background:none;color:#b03a2e;padding:.2rem .4rem;font-size:.8rem}
+  .row{display:flex;gap:.8rem;flex-wrap:wrap}
+  .row .grow{flex:1;min-width:200px}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1rem}
+  .badge{display:inline-block;background:#efe7d2;border-radius:999px;padding:.15rem .7rem;font-family:sans-serif;font-size:.8rem;margin:.15rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>🇨🇴 Viaje a Colombia</h1>
+  <p>Información imprescindible · enero 2027</p>
+</header>
+<main>
+
+<section id="conversor">
+  <h2>💱 Conversor euros ⇄ pesos</h2>
+  <div class="conv">
+    <div>
+      <label for="eur">Euros (€)</label>
+      <input type="number" id="eur" inputmode="decimal" placeholder="100">
+    </div>
+    <div class="swap">⇄</div>
+    <div>
+      <label for="cop">Pesos colombianos (COP)</label>
+      <input type="number" id="cop" inputmode="decimal" placeholder="368.700">
+    </div>
+  </div>
+  <div class="quick">
+    <button type="button" data-eur="10">10 €</button>
+    <button type="button" data-eur="20">20 €</button>
+    <button type="button" data-eur="50">50 €</button>
+    <button type="button" data-eur="100">100 €</button>
+    <button type="button" data-eur="200">200 €</button>
+    <button type="button" data-eur="500">500 €</button>
+  </div>
+  <div class="rate-row">
+    <div class="grow">
+      <label for="rate">Tipo de cambio: 1 € = … COP (editable)</label>
+      <input type="number" id="rate" inputmode="decimal" step="any" value="3687">
+    </div>
+    <button type="button" class="ghost" id="updateRate">Actualizar tipo online</button>
+  </div>
+  <p class="small" id="rateInfo">Tipo orientativo del 18 de diciembre de 2026. Pulsa «Actualizar» con conexión para traer el tipo del día; si no hay conexión, edítalo a mano.</p>
+  <p class="small">Truco mental: divide los pesos entre 3.700 para tener los euros aproximados. 100.000 COP ≈ 27 € · 50.000 COP ≈ 13,5 € · 10.000 COP ≈ 2,7 €.</p>
+</section>
+
+<section class="info-sec">
+  <h2>✈️ El viaje, en resumen</h2>
+  <div contenteditable="true" id="editable-viaje">
+    <ul>
+      <li><strong>Salida: 1 de enero de 2027</strong> desde Madrid (T4) a las 14:55, vuelo a Cartagena (llegada 18:55) y conexión a Medellín a las 22:25, llegada 23:40.</li>
+      <li>Es una <strong>autotransferencia</strong>: en Cartagena hay que recoger el equipaje facturado y volver a facturarlo para el vuelo a Medellín. Hay 3 h 30 min, tiempo suficiente si no hay retrasos grandes.</li>
+      <li><strong>Rainbow de Putumayo: del 7 de enero al 6 de febrero de 2027</strong> (de luna nueva a luna nueva). Traslado hacia Putumayo hacia el 6-7 de enero.</li>
+      <li>Estancia prevista: unos 3 meses, ampliable. Sin visado hasta 90 días; si nos quedamos más, hay que prorrogar ante Migración Colombia (hasta 180 días al año).</li>
+    </ul>
+    <h3>Equipaje</h3>
+    <ul>
+      <li>Madrid–Cartagena: cabina de 10 kg + bulto pequeño incluidos. Maleta facturada de 23 kg: unos 100 € por persona si se compra aparte.</li>
+      <li>Cartagena–Medellín (tarifa básica): solo artículo personal incluido; maleta de mano de 10 kg o facturada de 23 kg, unos 79.900 COP (≈ 22 €) cada una.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="info-sec">
+  <h2>🛂 Entrada a Colombia</h2>
+  <div contenteditable="true" id="editable-entrada">
+    <ul>
+      <li><strong>Check-Mig</strong>: formulario gratuito de Migración Colombia, a rellenar entre 72 y 1 hora antes del vuelo (desde el 29 de diciembre).</li>
+      <li>Pasaporte en vigor (conviene que le queden al menos 6 meses).</li>
+      <li>Pueden pedir prueba de salida del país: conviene tener pensado un vuelo o ruta de salida, aunque sea flexible.</li>
+      <li>Certificado de <strong>fiebre amarilla</strong> a mano: la vacuna es válida de por vida si ya la tienes puesta.</li>
+      <li>Registrarse en el Registro de Viajeros del Ministerio de Exteriores antes de salir.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="info-sec">
+  <h2>💉 Salud</h2>
+  <div contenteditable="true" id="editable-salud">
+    <ul>
+      <li>Pasar por una unidad de atención al viajero antes de salir: llevar cartilla amarilla y tarjeta sanitaria, y preguntar qué vacunas convienen en cada caso.</li>
+      <li>Contra el dengue existe <strong>Qdenga</strong> (2 dosis separadas por 3 meses). Preguntar si compensa empezar antes del viaje y dónde ponerse la segunda dosis.</li>
+      <li>Seguro de viaje: imprescindible contratarlo antes del 1 de enero, con cobertura médica amplia y opción de prórroga si alargamos la estancia.</li>
+      <li>En Putumayo: repelente, mosquitero, ropa de lluvia y botiquín básico. Agua filtrada.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="info-sec">
+  <h2>💳 Dinero en Colombia</h2>
+  <div contenteditable="true" id="editable-dinero">
+    <ul>
+      <li>Mejor tarjeta para cajeros: una sin comisión por cambio de divisa y con retiradas gratis desde 100 € (tipo Trade Republic). Segunda tarjeta de reserva siempre encima, en otro bolsillo.</li>
+      <li>Los cajeros colombianos cobran comisión fija por retirada (12.000–30.000 COP según banco): sacar <strong>importes grandes y pocas veces</strong>. Davivienda y Coomeva dejan sacar hasta 2.000.000 COP (≈ 540 €) por operación.</li>
+      <li><strong>Regla de oro: elegir siempre pesos y rechazar la conversión a euros</strong> en cajeros y datáfonos. La conversión de la máquina sale un 6-8 % más cara.</li>
+      <li>No compensa cambiar euros en el banco en España (margen del 5-10 %). Llevar solo 100-200 € en billetes como reserva.</li>
+      <li>Antes del Rainbow, sacar efectivo suficiente en ciudad: allí dentro todo es en efectivo y no hay cajeros cerca.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="info-sec">
+  <h2>🌈 Rainbow de Putumayo: qué llevar</h2>
+  <div contenteditable="true" id="editable-rainbow">
+    <ul>
+      <li>Tienda, aislante, saco de dormir y mosquitero.</li>
+      <li>Frontal, power banks (2) y placa solar plegable de 20-28 W para cargarlas.</li>
+      <li>Adaptador de enchufe americano (tipo A/B, 110 V).</li>
+      <li>Cuenco grande, taza, cubiertos y botella: la comida es vegana, de cocina central, dos comidas comunales al día.</li>
+      <li>Jabón biodegradable pequeño, bolsa para residuos, ropa de lluvia y pantalones ligeros de algodón.</li>
+      <li>Clima en la zona de Mocoa en enero-febrero: máximas de 27-28 °C, mínimas de unos 20 °C, lluvia frecuente y humedad alta. En zona alta, noches de 10-14 °C.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="info-sec">
+  <h2>🛡️ Seguridad básica</h2>
+  <div contenteditable="true" id="editable-seguridad">
+    <ul>
+      <li>Ciudades grandes (Medellín, Bogotá, Cartagena…): prudencia normal, taxis por aplicación, no enseñar objetos de valor.</li>
+      <li>Nunca aceptar bebidas de desconocidos (escopolamina) y desconfiar de falsos policías.</li>
+      <li>No transportar paquetes de nadie, nunca. Las penas por drogas son de 4 a 20 años.</li>
+      <li>Putumayo es zona rural sensible: confirmar con los organizadores del Rainbow el lugar exacto y la situación de seguridad antes de ir, y valorar volar Medellín–Bogotá–Villagarzón en vez de bus largo. Nada de viajar de noche por carretera.</li>
+      <li>Emergencias en Colombia: <strong>123</strong>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="info-sec">
+  <h2>📱 Al llegar</h2>
+  <div contenteditable="true" id="editable-llegada">
+    <ul>
+      <li>SIM local (Claro u otra): unos 10-12 € al mes con datos. O eSIM comprada antes de salir.</li>
+      <li>Primera retirada de efectivo al día siguiente, en cajero dentro de banco o centro comercial.</li>
+      <li>Guardar fotos del pasaporte, certificado de fiebre amarilla y seguro en el móvil y en la nube.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="info-sec">
+  <h2>🩺 Opciones de seguro de viaje</h2>
+  <ul><li>Chapka Cap Trotamundos Completa: 300 € del 1 de enero al 31 de marzo de 2027 (229 € la Básica). Se puede prorrogar online antes de que venza, sin huecos, hasta 24 meses. Es la opción flexible si alargamos la estancia.</li><li>Caja Ingenieros / ERGO anual individual: 189,52 € al año, gastos médicos ilimitados en todo el mundo y repatriación ilimitada. Ojo: máximo 90 días consecutivos por viaje y excluye zonas o países en conflicto; pendiente de confirmar qué zonas de Colombia cubre y si se puede ampliar más allá de 90 días.</li><li>IATI Mochilero: 335,52 € para 3 meses, gastos médicos hasta 1.500.000 € sin franquicia, pero no se puede prorrogar.</li><li>WorldTrips Atlas International: unos 340 $ con límite médico de 1.000.000 $ y franquicia de 100 $. World Nomads no se puede contratar residiendo en España.</li><li>Quien tenga seguro de salud privado (tipo DKV) que revise su cobertura en el extranjero: suele cubrir urgencias con límite por siniestro y viajes de máximo 180 días; no sustituye a un seguro de viaje.</li><li>Conclusión práctica: contratar antes del 1 de enero. Si la estancia puede pasar de 90 días, Chapka por la prórroga; si es seguro volver antes y la zona está cubierta, el anual de ERGO sale mejor de precio y cubre el resto del año.</li></ul>
+</section>
+<section class="info-sec">
+  <h2>🎒 Material técnico: comprar en Medellín</h2>
+  <ul><li>Idea de Maeva: comprar el material técnico al llegar a Medellín en vez de cargarlo desde España. Decathlon El Tesoro, Santa Fe y Viva Envigado (cerca de El Poblado), con garantía y precios estándar; pago con tarjeta sin comisión.</li><li>Prioridad alta: tarp/lona impermeable mínimo 3×3 m, cintas anchas para árboles con mosquetones, bolsa estanca de 10-20 L, frontal con luz roja (no atrae insectos) y bolsas zip herméticas para móvil, pasaporte y efectivo.</li><li>También útiles: cuerdas de tensión (paracord) y piquetas ligeras, esterilla fina aluminizada (el viento bajo la hamaca enfría la espalda de madrugada), sábana saco ligera y almohada hinchable pequeña.</li><li>Segunda mano en Facebook Marketplace: hamaca de selva con mosquitera integrada de malla fina con cremallera (contra jejenes), tarp y mochila técnica de 35-40 L. Revisar cremalleras, malla, costuras y moho, y quedar en un lugar público como un centro comercial.</li><li>A decidir cada uno: tienda o hamaca con tarp. La hamaca evita el suelo húmedo y los bichos, pero exige árboles y práctica para dormir bien; la tienda es lo conocido. No hace falta llevar las dos cosas.</li></ul>
+</section>
+<section class="info-sec">
+  <h2>🧰 Botiquín y salud (checklist de Maeva)</h2>
+  <ul><li>Digestivo y agua: probióticos de viaje empezando días antes, suero de rehidratación oral en sobres, antidiarreico solo para emergencias o trayectos largos (evitar si hay fiebre o sangre), protector gástrico y antiespasmódico. Pastillas potabilizadoras o filtro de agua: el agua del grifo en Putumayo no es potable.</li><li>Dolor y fiebre: paracetamol como primera opción; ibuprofeno solo para inflamación o dolor menstrual y evitarlo si hay fiebre con sospecha de dengue.</li><li>Picaduras y heridas: repelente extrafuerte (DEET 40-50 % o icaridina; en Colombia, Nopikex), antihistamínico oral y crema calmante, antiséptico (clorhexidina) y gasas —en la selva cualquier corte se infecta rápido—, tiritas y apósitos para ampollas.</li><li>Higiene: copa menstrual o compresas/tampones con stock suficiente (en zonas rurales cuesta encontrar formatos concretos), toallitas biodegradables con bolsitas opacas de residuo y gel íntimo neutro.</li><li>Medicación personal para todo el mes más margen, con receta o informe en español/inglés.</li></ul>
+</section>
+<div id="infoHoja"></div>
+<p class="small" id="infoEstado"></p>
+<section id="checklist">
+  <h2>✅ Checklist de cada uno</h2>
+  <p class="small">Escribe tu nombre, marca lo que ya tienes y pulsa «Actualizar mi checklist»: se guarda en la hoja compartida y cada uno ve el progreso de los demás.</p>
+  <div class="row">
+    <div class="grow">
+      <label for="chkName">Tu nombre</label>
+      <input type="text" id="chkName" placeholder="Nombre">
+    </div>
+    <button type="button" id="chkSave">Actualizar mi checklist</button>
+  </div>
+  <p class="small" id="chkEstado"></p>
+  <div id="chkList"></div>
+</section>
+
+<section id="comentarios">
+  <h2>💬 Comentarios</h2>
+  <p class="small">Escribe tu nombre y tu comentario: se guarda en la hoja compartida y lo ve todo el mundo que abra esta página.</p>
+  <div class="row">
+    <div class="grow">
+      <label for="cName">Tu nombre</label>
+      <input type="text" id="cName" placeholder="Nombre">
+    </div>
+  </div>
+  <label for="cText" style="margin-top:.8rem">Comentario</label>
+  <textarea id="cText" placeholder="Escribe aquí…"></textarea>
+  <div class="row" style="margin-top:.8rem">
+    <button type="button" id="addComment">Añadir comentario</button>
+    <button type="button" class="ghost" id="copyComments">Copiar comentarios</button>
+  </div>
+  <div id="commentList"></div>
+</section>
+
+<p class="edit-hint">✏️ Toca una cabecera para plegar o desplegar su sección. La información se carga siempre de la hoja compartida: para cambiarla, edita la pestaña Información de la hoja y la página se actualizará sola.</p>
+
+</main>
+<footer>Sin datos personales · Revisad precios y condiciones antes de comprar nada</footer>
+
+<script>
+(function(){
+  // === Base de datos: hoja de Google «Viaje a Colombia» ===
+  var SHEET_ID='1WVEVuygMEIlTXjSr6s_-o3kInoEsO6lKKSfB-eeSNMQ';
+  var SCRIPT_URL='https://script.google.com/macros/s/AKfycbzJg0ifuVUAnpZHVfX2lqPXxxUBZOS2iWwUV3Ibny6rl_CJyIfeP1LNJLX5VMZS3cKx/exec'; // ← pega aquí la URL de la aplicación web de Apps Script
+  var eur=document.getElementById('eur'), cop=document.getElementById('cop'),
+      rate=document.getElementById('rate'), info=document.getElementById('rateInfo');
+  function fmt(n,d){return n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});}
+  function fromEur(){var r=parseFloat(rate.value),v=parseFloat(eur.value);
+    cop.value=(r>0&&!isNaN(v))?Math.round(v*r):'';}
+  function fromCop(){var r=parseFloat(rate.value),v=parseFloat(cop.value);
+    eur.value=(r>0&&!isNaN(v))?(Math.round(v/r*100)/100):'';}
+  eur.addEventListener('input',fromEur);
+  cop.addEventListener('input',fromCop);
+  rate.addEventListener('input',function(){if(eur.value)fromEur();save('rate',rate.value);});
+  document.querySelectorAll('[data-eur]').forEach(function(b){
+    b.addEventListener('click',function(){eur.value=b.dataset.eur;fromEur();});
+  });
+  document.getElementById('updateRate').addEventListener('click',function(){
+    info.textContent='Buscando el tipo de cambio…';
+    fetch('https://open.er-api.com/v6/latest/EUR').then(function(r){return r.json();})
+    .then(function(d){
+      if(d&&d.rates&&d.rates.COP){
+        rate.value=Math.round(d.rates.COP*100)/100;
+        info.textContent='Tipo actualizado: 1 € = '+fmt(d.rates.COP,2)+' COP ('+d.time_last_update_utc+').';
+        save('rate',rate.value); if(eur.value)fromEur();
+      }else{info.textContent='No se pudo actualizar; edita el tipo a mano.';}
+    }).catch(function(){info.textContent='Sin conexión: edita el tipo a mano.';});
+  });
+
+  function save(k,v){try{localStorage.setItem('colombia-grupo-'+k,v);}catch(e){}}
+  function load(k){try{return localStorage.getItem('colombia-grupo-'+k);}catch(e){return null;}}
+  var savedRate=load('rate'); if(savedRate){rate.value=savedRate;}
+
+  document.querySelectorAll('[contenteditable=true]').forEach(function(el){
+    var saved=load(el.id); if(saved){el.innerHTML=saved;}
+    el.addEventListener('input',function(){save(el.id,el.innerHTML);});
+  });
+
+  var list=document.getElementById('commentList');
+  var comments=[];
+  try{comments=JSON.parse(load('comments')||'[]');}catch(e){comments=[];}
+  function render(){
+    list.innerHTML='';
+    if(!comments.length){list.innerHTML='<p class="small">Todavía no hay comentarios. ¡Estrena tú!</p>';return;}
+    comments.forEach(function(c,i){
+      var div=document.createElement('div');div.className='comment';
+      var head=document.createElement('div');
+      var who=document.createElement('span');who.className='who';who.textContent=c.name||'Sin nombre';
+      var when=document.createElement('span');when.className='when';when.textContent=' · '+c.when+' ';
+      var del=document.createElement('button');del.className='del';del.type='button';del.textContent='borrar';
+      del.addEventListener('click',function(){comments.splice(i,1);save('comments',JSON.stringify(comments));render();});
+      head.appendChild(who);head.appendChild(when);head.appendChild(del);
+      var p=document.createElement('p');p.textContent=c.text;
+      div.appendChild(head);div.appendChild(p);list.appendChild(div);
+    });
+  }
+  document.getElementById('addComment').addEventListener('click',function(){
+    var name=document.getElementById('cName').value.trim();
+    var text=document.getElementById('cText').value.trim();
+    if(!text){return;}
+    var now=new Date();
+    comments.push({name:name,text:text,when:now.toLocaleDateString('es-ES')+' '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})});
+    save('comments',JSON.stringify(comments));
+    document.getElementById('cText').value='';
+    render();
+    if(SCRIPT_URL){
+      fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',
+        headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({nombre:name,comentario:text})})
+      .then(function(){setTimeout(cargarComentariosHoja,1500);})
+      .catch(function(){});
+    }
+  });
+  document.getElementById('copyComments').addEventListener('click',function(){
+    var btn=this;
+    var txt=comments.map(function(c){return (c.name||'Sin nombre')+' ('+c.when+'): '+c.text;}).join('\n');
+    if(!txt){btn.textContent='No hay comentarios aún';setTimeout(function(){btn.textContent='Copiar comentarios';},2000);return;}
+    function ok(){btn.textContent='¡Copiados!';setTimeout(function(){btn.textContent='Copiar comentarios';},2000);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(ok).catch(function(){fallback();});
+    }else{fallback();}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+      ta.select();try{document.execCommand('copy');ok();}catch(e){btn.textContent='No se pudo copiar';}
+      document.body.removeChild(ta);
+    }
+  });
+  render();
+
+  // === Información cargada siempre desde la hoja ===
+  function cargarInformacionHoja(){
+    var url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json&sheet='+encodeURIComponent('Información');
+    fetch(url).then(function(r){return r.text();}).then(function(t){
+      var d=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
+      var rows=(d.table&&d.table.rows)||[];
+      var grupos=[],mapa={};
+      rows.forEach(function(r){
+        if(!r.c||!r.c[0]||!r.c[1])return;
+        var sec=String(r.c[0].v||'').trim(), txt=String(r.c[1].v||'').trim();
+        if(!sec||!txt||sec==='Sección')return;
+        if(!mapa[sec]){mapa[sec]=[];grupos.push(sec);}
+        mapa[sec].push(txt);
+      });
+      if(!grupos.length)return;
+      var cont=document.getElementById('infoHoja'); cont.innerHTML='';
+      grupos.forEach(function(sec){
+        var section=document.createElement('section');
+        var h=document.createElement('h2'); h.textContent=sec;
+        var ul=document.createElement('ul');
+        mapa[sec].forEach(function(txt){var li=document.createElement('li');
+          txt.split(/(https?:\/\/[^\s]+)/g).forEach(function(parte){
+            if(/^https?:\/\//.test(parte)){
+              var a=document.createElement('a');a.href=parte;a.target='_blank';a.rel='noopener';
+              a.textContent=parte.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]+' ↗';
+              li.appendChild(a);
+            }else{li.appendChild(document.createTextNode(parte));}
+          });
+          ul.appendChild(li);});
+        section.appendChild(h); section.appendChild(ul); cont.appendChild(section);
+      });
+      document.querySelectorAll('.info-sec').forEach(function(el){el.remove();});
+      activarPlegables(cont);
+      document.getElementById('infoEstado').textContent='Información actualizada desde la hoja compartida.';
+    }).catch(function(){
+      document.getElementById('infoEstado').textContent='Sin conexión con la hoja: se muestra la información guardada en la página.';
+    });
+  }
+
+  // === Checklist por persona, guardada en la hoja ===
+  var chkDatos={cabecera:[],filas:[]};
+  function cargarChecklist(){
+    var url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json&sheet=Checklist';
+    fetch(url).then(function(r){return r.text();}).then(function(t){
+      var d=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
+      var rows=(d.table&&d.table.rows)||[];
+      if(!rows.length)return;
+      chkDatos.cabecera=rows[0].c.map(function(c){return c?String(c.v||''):'';});
+      chkDatos.filas=rows.slice(1).map(function(r){
+        return r.c.map(function(c){return c?String(c.v||''):'';});
+      }).filter(function(f){return f[0];});
+      pintarChecklist();
+    }).catch(function(){
+      document.getElementById('chkEstado').textContent='Sin conexión con la hoja: no se pudo cargar la checklist.';
+    });
+  }
+  function pintarChecklist(){
+    var nombre=document.getElementById('chkName').value.trim();
+    var col=chkDatos.cabecera.indexOf(nombre);
+    var cont=document.getElementById('chkList'); cont.innerHTML='';
+    chkDatos.filas.forEach(function(f,i){
+      var label=document.createElement('label');
+      label.style.cssText='display:flex;gap:.6rem;align-items:flex-start;padding:.45rem 0;border-bottom:1px solid #e5e0d5;cursor:pointer';
+      var cb=document.createElement('input'); cb.type='checkbox';
+      cb.style.cssText='width:1.3rem;height:1.3rem;flex:none;margin-top:.1rem';
+      cb.checked=col>0 && /sí|si|x/i.test(f[col]||'');
+      cb.dataset.articulo=f[0];
+      var span=document.createElement('span'); span.textContent=f[0];
+      var quienes=[];
+      chkDatos.cabecera.forEach(function(n,j){
+        if(j>0&&n&&/sí|si|x/i.test(f[j]||''))quienes.push(n);
+      });
+      if(quienes.length){
+        var small=document.createElement('small');
+        small.style.cssText='display:block;color:#6b7a6f';
+        small.textContent='Lo tiene: '+quienes.join(', ');
+        span.appendChild(small);
+      }
+      label.appendChild(cb); label.appendChild(span); cont.appendChild(label);
+    });
+  }
+  document.getElementById('chkName').addEventListener('change',pintarChecklist);
+  document.getElementById('chkSave').addEventListener('click',function(){
+    var nombre=document.getElementById('chkName').value.trim();
+    var estado=document.getElementById('chkEstado');
+    if(!nombre){estado.textContent='Escribe primero tu nombre.';return;}
+    var articulos=[];
+    document.querySelectorAll('#chkList input[type=checkbox]').forEach(function(cb){
+      articulos.push({articulo:cb.dataset.articulo,hecho:cb.checked});
+    });
+    estado.textContent='Guardando…';
+    fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({tipo:'checklist',nombre:nombre,articulos:articulos})})
+    .then(function(){
+      estado.textContent='Checklist de '+nombre+' actualizada en la hoja.';
+      setTimeout(cargarChecklist,1500);
+    }).catch(function(){estado.textContent='No se pudo guardar; revisa la conexión.';});
+  });
+  cargarChecklist();
+  cargarInformacionHoja();
+  cargarComentariosHoja();
+
+  function cargarComentariosHoja(){
+    var url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+
+            '/gviz/tq?tqx=out:json&sheet=Comentarios';
+    fetch(url).then(function(r){return r.text();}).then(function(t){
+      var json=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
+      var rows=(json.table&&json.table.rows)||[];
+      var deHoja=[];
+      rows.forEach(function(row){
+        var c=row.c||[];
+        var fecha=c[0]?(c[0].f||c[0].v||''):'';
+        var nombre=c[1]?(c[1].v||''):'';
+        var texto=c[2]?(c[2].v||''):'';
+        if(texto && texto!=='Comentario'){
+          deHoja.push({name:nombre,text:texto,when:String(fecha),deHoja:true});
+        }
+      });
+      if(deHoja.length){
+        comments=deHoja.concat(comments.filter(function(c){return !c.deHoja;}));
+        render();
+      }
+    }).catch(function(){/* sin conexión o hoja aún no compartida: quedan los locales */});
+  }
+
+  function activarPlegables(scope){
+    (scope||document).querySelectorAll('section').forEach(function(sec,i){
+      var h=sec.querySelector('h2'); if(!h||h.dataset.plegable){return;}
+      h.dataset.plegable='1';
+      var key='collapsed-'+(sec.id||h.textContent.trim());
+      if(load(key)==='1'){sec.classList.add('collapsed');}
+      h.title='Toca para plegar o desplegar';
+      h.addEventListener('click',function(){
+        sec.classList.toggle('collapsed');
+        save(key,sec.classList.contains('collapsed')?'1':'0');
+      });
+    });
+  }
+  activarPlegables(document);
+})();
+</script>
+</body>
+</html>
