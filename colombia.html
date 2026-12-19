@@ -233,7 +233,7 @@
   <div id="commentList"></div>
 </section>
 
-<p class="edit-hint">✏️ Toca una cabecera para plegar o desplegar su sección. La información se carga siempre de la hoja compartida: para cambiarla, edita la pestaña Información de la hoja y la página se actualizará sola.</p>
+<p class="edit-hint">✏️ Toca una cabecera para plegar o desplegar su sección.</p>
 
 </main>
 <footer>Revisad precios y condiciones antes de comprar nada</footer>
@@ -361,9 +361,9 @@
       });
       document.querySelectorAll('.info-sec').forEach(function(el){el.remove();});
       activarPlegables(cont);
-      document.getElementById('infoEstado').textContent='Información actualizada desde la hoja compartida.';
+      document.getElementById('infoEstado').textContent='';
     }).catch(function(){
-      document.getElementById('infoEstado').textContent='Sin conexión con la hoja: se muestra la información guardada en la página.';
+      document.getElementById('infoEstado').textContent='Sin conexión: se muestra la información guardada en la página.';
     });
   }
 
