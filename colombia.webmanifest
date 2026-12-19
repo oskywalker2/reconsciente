@@ -1,0 +1,14 @@
+{
+  "name": "Viaje a Colombia",
+  "short_name": "Colombia",
+  "start_url": "colombia.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f7f3ea",
+  "theme_color": "#14532d",
+  "icons": [
+    {"src": "colombia-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "colombia-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "colombia-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
