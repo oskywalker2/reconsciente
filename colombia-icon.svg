@@ -3,20 +3,21 @@
 <stop offset="0" stop-color="#104034"/><stop offset="1" stop-color="#2e7d6b"/>
 </linearGradient></defs>
 <rect width="512" height="512" fill="url(#cielo)"/>
-<circle cx="414" cy="92" r="56" fill="#f7e7b7"/>
-<g fill="none" stroke-width="32">
-<path d="M31 399 A225 225 0 0 1 481 399" stroke="#d63031"/>
-<path d="M63 399 A193 193 0 0 1 449 399" stroke="#e67e22"/>
-<path d="M95 399 A161 161 0 0 1 417 399" stroke="#f1c40f"/>
-<path d="M127 399 A129 129 0 0 1 385 399" stroke="#2ecc71"/>
-<path d="M159 399 A97 97 0 0 1 353 399" stroke="#3498db"/>
-<path d="M191 399 A65 65 0 0 1 321 399" stroke="#9b59b6"/>
+<circle cx="414" cy="87" r="56" fill="#f7e7b7"/>
+<g fill="none" stroke-width="30">
+<path d="M41 379 A215 215 0 0 1 471 379" stroke="#d63031"/>
+<path d="M71 379 A185 185 0 0 1 441 379" stroke="#e67e22"/>
+<path d="M101 379 A155 155 0 0 1 411 379" stroke="#f1c40f"/>
+<path d="M131 379 A125 125 0 0 1 381 379" stroke="#2ecc71"/>
+<path d="M161 379 A95 95 0 0 1 351 379" stroke="#3498db"/>
+<path d="M191 379 A65 65 0 0 1 321 379" stroke="#9b59b6"/>
 </g>
 <g fill="#fffdf7">
-<ellipse cx="105" cy="392" rx="62" ry="30"/><ellipse cx="150" cy="378" rx="46" ry="34"/>
-<ellipse cx="407" cy="392" rx="62" ry="30"/><ellipse cx="362" cy="378" rx="46" ry="34"/>
+<ellipse cx="105" cy="372" rx="62" ry="30"/><ellipse cx="150" cy="358" rx="46" ry="34"/>
+<ellipse cx="407" cy="372" rx="62" ry="30"/><ellipse cx="362" cy="358" rx="46" ry="34"/>
 </g>
-<ellipse cx="95" cy="520" rx="230" ry="140" fill="#1b5e3a"/>
-<ellipse cx="430" cy="540" rx="240" ry="145" fill="#14532d"/>
-<path d="M256 410 C300 445 205 470 250 512" fill="none" stroke="#a8d8ea" stroke-width="18" stroke-linecap="round"/>
+<ellipse cx="95" cy="500" rx="230" ry="140" fill="#1b5e3a"/>
+<ellipse cx="430" cy="520" rx="240" ry="145" fill="#14532d"/>
+<rect x="28" y="412" width="456" height="80" rx="40" fill="#0d3826"/>
+<text x="256" y="468" text-anchor="middle" font-family="'Noto Sans','DejaVu Sans',sans-serif" font-size="76" font-weight="700" fill="#fffdf7">Colombia</text>
 </svg>
