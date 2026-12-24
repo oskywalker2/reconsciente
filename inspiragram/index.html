@@ -25,11 +25,13 @@ header{position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);background:col
 .hwrap input{margin-left:auto;padding:.55rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);min-width:0;width:min(240px,42vw)}
 main{max-width:64rem;margin:auto;padding:1rem 1.25rem 3.5rem}
 .lede{color:var(--muted);margin:.4rem 0 1rem}
-.stories{display:flex;gap:1rem;overflow-x:auto;padding:.6rem .2rem 1rem}
-.story{background:none;border:0;color:var(--ink);cursor:pointer;text-align:center;font-size:.78rem;flex:0 0 auto}
-.ring{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--violet),var(--pink),var(--amber));margin:auto}
-.ring div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.25rem;border:3px solid var(--paper)}
-.story.on{font-weight:800}
+.stories{display:flex;gap:.85rem;overflow-x:auto;padding:.6rem .2rem 1rem;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{background:none;border:0;color:var(--ink);cursor:pointer;text-align:center;font-size:.78rem;flex:0 0 76px;width:76px;display:flex;flex-direction:column;align-items:center;gap:.38rem;padding:0}
+.ring{display:block;width:66px;height:66px;aspect-ratio:1;flex:0 0 66px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--amber),var(--pink),var(--violet),var(--amber));box-shadow:0 4px 14px #db277733}
+.ring div{width:100%;height:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.25rem;line-height:1;border:3px solid var(--paper)}
+.story-handle{display:block;width:100%;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story.on{font-weight:800}.story.on .ring{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--violet),0 6px 16px #7c3aed44}
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 1rem}
 .tabs button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.5rem 1rem;border-radius:999px;cursor:pointer;font-weight:600}
 .tabs button.on{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-color:transparent}
@@ -46,7 +48,7 @@ main{max-width:64rem;margin:auto;padding:1rem 1.25rem 3.5rem}
 .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
 .post{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .phead{display:flex;gap:.6rem;align-items:center;padding:.8rem 1rem}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:0 0 auto}
+.av{width:36px;height:36px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;line-height:1;flex:0 0 36px}
 .phead b{display:block;font-size:.92rem}.phead small{color:var(--muted)}
 .kind{margin-left:auto;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--violet)}
 .cover{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;padding:1.4rem;color:#fff}
@@ -195,6 +197,8 @@ async function api(payload){
   return j;
 }
 const userOf=h=>users.find(u=>u.handle===h)||{handle:h,name:h,bio:"",color:"#7c4dff"};
+const readerPriority=h=>h==="oskywalker"?0:h==="eggycapture"?1:2;
+const sortReaders=list=>[...list].sort((a,b)=>readerPriority(a.handle)-readerPriority(b.handle));
 function effectiveFollowing(){
   const set=new Set(sheetFollowing);
   if(session)Object.entries(followOverrides).forEach(([k,v])=>{
@@ -221,7 +225,7 @@ function matchingUsers(){
   if(!query)return[];
   const q=query.replace(/^@/,"");
   return users.filter(u=>[u.handle,u.name,u.bio].join(" ").toLowerCase().includes(q))
-    .sort((a,b)=>(b.handle.toLowerCase().startsWith(q)-a.handle.toLowerCase().startsWith(q)));
+    .sort((a,b)=>(b.handle.toLowerCase().startsWith(q)-a.handle.toLowerCase().startsWith(q))||readerPriority(a.handle)-readerPriority(b.handle));
 }
 function filtered(){
   const following=effectiveFollowing();
@@ -287,9 +291,9 @@ $("auth-form").onsubmit=async e=>{
 };
 
 function renderStories(){
-  $("stories").innerHTML=users.map(u=>`<button class="story ${profile===u.handle?"on":""}" data-h="${esc(u.handle)}">
+  $("stories").innerHTML=sortReaders(users).map(u=>`<button class="story ${profile===u.handle?"on":""}" data-h="${esc(u.handle)}" aria-label="@${esc(u.handle)}">
     <span class="ring"><div style="background:${esc(u.color||"#7c4dff")}">${esc((u.name||u.handle)[0].toUpperCase())}</div></span>
-    @${esc(u.handle)}</button>`).join("");
+    <span class="story-handle">@${esc(u.handle)}</span></button>`).join("");
   document.querySelectorAll(".story").forEach(b=>b.onclick=()=>{profile=profile===b.dataset.h?null:b.dataset.h;shown=30;render()});
 }
 function render(){
@@ -435,7 +439,7 @@ $("publish").onclick=async()=>{
 async function load(){
   try{
     const [u,p,l,s,c,f]=await Promise.all([gviz("Users"),gviz("Posts"),gviz("Likes"),gviz("Saves"),gviz("Comments"),gviz("Follows").catch(()=>[])]);
-    users=u.filter(x=>x.handle);posts=p.filter(x=>x.sheet_key).reverse();
+    users=sortReaders(u.filter(x=>x.handle));posts=p.filter(x=>x.sheet_key).reverse();
     likes={};comments={};myLikes=new Set();saved=new Set();sheetFollowing=new Set();
     follows=f.filter(x=>x.follower_handle&&x.following_handle&&x.follower_handle!=="follower_handle");
     follows.forEach(x=>{if(session&&x.follower_handle===session.handle)sheetFollowing.add(x.following_handle)});
