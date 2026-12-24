@@ -71,7 +71,9 @@ textarea{grid-column:1/-1}
 .primary:disabled{opacity:.55;cursor:wait}
 #more{display:block;margin:1.4rem auto}
 .authbox{max-width:30rem;margin:1rem auto}
-.authbox .tabs{justify-content:center}
+.authlinks{margin-top:1rem;font-size:.88rem;color:var(--muted)}
+.authlinks button{background:none;border:0;padding:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
+.authlinks button:hover{color:var(--violet)}
 .error{color:#b91c1c;font-size:.9rem;min-height:1.2em}
 footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 1.25rem 2.5rem}
 @media (prefers-color-scheme:dark){:root{--ink:#f5eefc;--muted:#c4b5d9;--paper:#1b1026;--card:#26163a;--line:#3d2658}}
@@ -89,15 +91,10 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 1.25rem 2
 <p class="lede">An Instagram of inspiration: readers sharing the books they want to read — and the quotes that keep them going.</p>
 
 <section class="authbox" id="authbox" hidden>
-<h2 id="auth-title">Welcome back</h2>
-<div class="tabs" id="auth-tabs">
-<button data-auth="login" class="on">Log in</button>
-<button data-auth="register">Create account</button>
-<button data-auth="claim">Claim profile</button>
-</div>
+<h2 id="auth-title">Log in</h2>
 <div class="fgrid">
-<label>Username <input id="a-handle" autocomplete="username" placeholder="your.username"></label>
-<label>Password <input id="a-password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+<label>Username <input id="a-handle" autocomplete="username" placeholder="Username"></label>
+<label>Password <input id="a-password" type="password" autocomplete="current-password" placeholder="Password"></label>
 <label id="a-name-wrap" hidden>Display name <input id="a-name" placeholder="Your name"></label>
 <label id="a-bio-wrap" hidden>Bio <input id="a-bio" placeholder="What inspires you?"></label>
 <label id="a-code-wrap" hidden>Claim code <input id="a-code" placeholder="insp-xxxx-xxxx-xxxx">
@@ -105,8 +102,9 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 1.25rem 2
 </div>
 <p class="error" id="auth-error" role="alert"></p>
 <button class="primary" id="auth-submit">Log in</button>
-<button class="btn" id="auth-cancel" style="margin-left:.5rem">Cancel</button>
-<p class="note">Passwords are stored only as salted hashes in a private spreadsheet — never in plain text, and never in the public feed data.</p>
+<p class="authlinks" id="auth-links">
+<button data-auth="login" hidden>Back to log in</button><span data-sep hidden> · </span><button data-auth="register">Create account</button><span data-sep> · </span><button data-auth="claim">Claim profile</button>
+</p>
 </section>
 
 <nav class="stories" id="stories" aria-label="Reader profiles"></nav>
@@ -186,12 +184,16 @@ function renderAuth(){
 }
 function openAuth(mode){
   authMode=mode||"login";
-  document.querySelectorAll("#auth-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.auth===authMode));
-  $("auth-title").textContent={login:"Welcome back",register:"Join Inspiragram",claim:"Claim your profile"}[authMode];
+  document.querySelectorAll("#auth-links button").forEach(b=>b.hidden=b.dataset.auth===authMode);
+  document.querySelectorAll("#auth-links [data-sep]").forEach((s,i)=>{
+    const pair=[["login","register"],["register","claim"]][i];
+    s.hidden=pair.includes(authMode)});
+  $("auth-title").textContent={login:"Log in",register:"Create account",claim:"Claim profile"}[authMode];
   $("auth-submit").textContent={login:"Log in",register:"Create account",claim:"Claim profile"}[authMode];
   $("a-name-wrap").hidden=$("a-bio-wrap").hidden=authMode!=="register";
   $("a-code-wrap").hidden=authMode!=="claim";
   $("a-password").autocomplete=authMode==="login"?"current-password":"new-password";
+  $("a-password").placeholder=authMode==="login"?"Password":"Choose a password (at least 8 characters)";
   $("auth-error").textContent="";
   $("authbox").hidden=false;
   $("authbox").scrollIntoView({behavior:"smooth",block:"center"});
@@ -203,13 +205,14 @@ function requireLogin(){
   return false;
 }
 $("authbtn").onclick=async()=>{
-  if(!session){openAuth("login");return}
+  if(!session){
+    if(!$("authbox").hidden&&authMode==="login"){$("authbox").hidden=true;return}
+    openAuth("login");return}
   try{await api({action:"logout",token:session.token})}catch(e){}
   session=null;localStorage.removeItem("inspiragram-session");
   myLikes=new Set();saved=new Set();renderAuth();render();
 };
-$("auth-tabs").onclick=e=>{if(e.target.dataset.auth)openAuth(e.target.dataset.auth)};
-$("auth-cancel").onclick=()=>{$("authbox").hidden=true};
+$("auth-links").onclick=e=>{if(e.target.dataset.auth)openAuth(e.target.dataset.auth)};
 $("auth-submit").onclick=async()=>{
   const btn=$("auth-submit");btn.disabled=true;$("auth-error").textContent="";
   try{
