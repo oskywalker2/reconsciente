@@ -250,12 +250,51 @@ function matchingUsers(){
     .sort((a,b)=>(b.handle.toLowerCase().startsWith(q)-a.handle.toLowerCase().startsWith(q))||readerPriority(a.handle)-readerPriority(b.handle));
 }
 function shuffleFeedOrder(){
-  const keys=posts.map(p=>p.sheet_key);
-  for(let i=keys.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [keys[i],keys[j]]=[keys[j],keys[i]];
+  /* Balanced mix, fixed for this visit: posts are shuffled inside each
+     reader/kind bucket, then dealt out by a fair queue. A reader's target
+     share grows only with the fourth root of their post count, so a reader
+     with hundreds of posts cannot crowd out one with a handful, while books
+     and quotes aim for a 50/50 alternation. Repeating the previous reader
+     or kind is penalised, so neither forms a long run while alternatives
+     remain. */
+  const buckets=new Map(),userTotals=new Map();
+  for(const p of posts){
+    const kind=p.kind==="book"?"book":"quote";
+    const key=p.user_handle+"\0"+kind;
+    if(!buckets.has(key))buckets.set(key,{user:p.user_handle,kind,posts:[]});
+    buckets.get(key).posts.push(p);
+    userTotals.set(p.user_handle,(userTotals.get(p.user_handle)||0)+1);
   }
-  feedOrder=new Map(keys.map((key,i)=>[key,i]));
+  for(const bucket of buckets.values()){
+    const list=bucket.posts;
+    for(let i=list.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [list[i],list[j]]=[list[j],list[i]];
+    }
+  }
+  const weights=new Map([...userTotals].map(([user,total])=>[user,Math.pow(total,.25)]));
+  const weightTotal=[...weights.values()].reduce((sum,w)=>sum+w,0)||1;
+  const userShare=new Map([...weights].map(([user,w])=>[user,w/weightTotal]));
+  const pickedUser=new Map(),pickedKind={book:0,quote:0},ordered=[];
+  while(ordered.length<posts.length){
+    const t=ordered.length,prev=ordered[t-1],prev2=ordered[t-2];
+    let best=null,bestScore=Infinity;
+    for(const bucket of buckets.values()){
+      if(!bucket.posts.length)continue;
+      let score=((pickedUser.get(bucket.user)||0)+1)/(userShare.get(bucket.user)*(t+1))
+        +2*(pickedKind[bucket.kind]+1)/(.5*(t+1))
+        +Math.random()*(1/(1+t/10)+.03);
+      if(prev&&prev.user_handle===bucket.user)score+=.8;
+      if(prev&&prev2&&prev.user_handle===bucket.user&&prev2.user_handle===bucket.user)score+=1.6;
+      if(prev&&(prev.kind==="book"?"book":"quote")===bucket.kind)score+=.5;
+      if(score<bestScore){bestScore=score;best=bucket}
+    }
+    const post=best.posts.pop();
+    ordered.push(post);
+    pickedUser.set(best.user,(pickedUser.get(best.user)||0)+1);
+    pickedKind[best.kind]++;
+  }
+  feedOrder=new Map(ordered.map((p,i)=>[p.sheet_key,i]));
   feedOrderReady=true;
 }
 function newestFirst(list){
