@@ -105,19 +105,21 @@ main{padding-left:1rem;padding-right:1rem}
 
 <section class="authbox" id="authbox" hidden>
 <h2 id="auth-title">Log in</h2>
+<form id="auth-form" method="post" action="./" autocomplete="on">
 <div class="fgrid">
-<label>Username <input id="a-handle" autocomplete="username" placeholder="Username"></label>
-<label>Password <input id="a-password" type="password" autocomplete="current-password" placeholder="Password"></label>
-<label id="a-name-wrap" hidden>Display name <input id="a-name" placeholder="Your name"></label>
-<label id="a-bio-wrap" hidden>Bio <input id="a-bio" placeholder="What inspires you?"></label>
-<label id="a-code-wrap" hidden>Claim code <input id="a-code" placeholder="insp-xxxx-xxxx-xxxx">
+<label for="a-handle">Username <input id="a-handle" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Username"></label>
+<label for="a-password">Password <input id="a-password" name="password" type="password" autocomplete="current-password" required placeholder="Password"></label>
+<label id="a-name-wrap" for="a-name" hidden>Display name <input id="a-name" name="name" type="text" autocomplete="name" placeholder="Your name"></label>
+<label id="a-bio-wrap" for="a-bio" hidden>Bio <input id="a-bio" name="bio" type="text" autocomplete="off" placeholder="What inspires you?"></label>
+<label id="a-code-wrap" for="a-code" hidden>Claim code <input id="a-code" name="claim-code" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="insp-xxxx-xxxx-xxxx">
 <span class="note">For existing profiles such as @oskywalker: enter the one-time code from the owner and choose your password.</span></label>
 </div>
 <p class="error" id="auth-error" role="alert"></p>
-<button class="primary" id="auth-submit">Log in</button>
+<button class="primary" id="auth-submit" type="submit">Log in</button>
 <p class="authlinks" id="auth-links">
-<button data-auth="login" hidden>Back to log in</button><span data-sep hidden> · </span><button data-auth="register">Create account</button><span data-sep> · </span><button data-auth="claim">Claim profile</button>
+<button type="button" data-auth="login" hidden>Back to log in</button><span data-sep hidden> · </span><button type="button" data-auth="register">Create account</button><span data-sep> · </span><button type="button" data-auth="claim">Claim profile</button>
 </p>
+</form>
 </section>
 
 <nav class="stories" id="stories" aria-label="Reader profiles"></nav>
@@ -206,6 +208,7 @@ function openAuth(mode){
   $("a-name-wrap").hidden=$("a-bio-wrap").hidden=authMode!=="register";
   $("a-code-wrap").hidden=authMode!=="claim";
   $("a-password").autocomplete=authMode==="login"?"current-password":"new-password";
+  $("a-password").minLength=authMode==="login"?0:8;
   $("a-password").placeholder=authMode==="login"?"Password":"Choose a password (at least 8 characters)";
   $("auth-error").textContent="";
   $("authbox").hidden=false;
@@ -226,7 +229,8 @@ $("authbtn").onclick=async()=>{
   myLikes=new Set();saved=new Set();renderAuth();render();
 };
 $("auth-links").onclick=e=>{if(e.target.dataset.auth)openAuth(e.target.dataset.auth)};
-$("auth-submit").onclick=async()=>{
+$("auth-form").onsubmit=async e=>{
+  e.preventDefault();
   const btn=$("auth-submit");btn.disabled=true;$("auth-error").textContent="";
   try{
     const payload={action:authMode,handle:$("a-handle").value.trim().toLowerCase(),
@@ -241,7 +245,6 @@ $("auth-submit").onclick=async()=>{
   }catch(e){$("auth-error").textContent=e.message}
   btn.disabled=false;
 };
-$("a-password").addEventListener("keydown",e=>{if(e.key==="Enter")$("auth-submit").click()});
 
 function renderStories(){
   $("stories").innerHTML=users.map(u=>`<button class="story ${profile===u.handle?"on":""}" data-h="${esc(u.handle)}">
