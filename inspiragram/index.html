@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspiragram — an Instagram of inspiration</title>
+<meta name="description" content="Inspiragram: readers sharing books they want to read and inspiring quotes.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<meta name="theme-color" content="#7c3aed">
+<style>
+  :root{--ink:#241332;--muted:#6b5b7a;--paper:#fffaf3;--card:#fff;--line:#f0e2ef;--violet:#7c3aed;--pink:#db2777;--amber:#f59e0b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:
+    radial-gradient(60rem 30rem at 110% -10%,#fde68a66,transparent 60%),
+    radial-gradient(50rem 28rem at -10% 0,#ddd6fe88,transparent 60%),var(--paper)}
+  header{max-width:64rem;margin:0 auto;padding:1.1rem 1.25rem;display:flex;align-items:center;gap:.7rem}
+  header img{width:44px;height:44px;border-radius:12px}
+  .wordmark{font-family:Georgia,"Times New Roman",serif;font-size:1.65rem;font-weight:700;letter-spacing:-.02em}
+  .wordmark span{background:linear-gradient(90deg,var(--violet),var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{margin-left:auto;font-size:.78rem;font-weight:600;color:var(--violet);border:1px solid #ddd6fe;background:#f5f3ff;padding:.35rem .7rem;border-radius:999px}
+  main{max-width:64rem;margin:0 auto;padding:1rem 1.25rem 3.5rem}
+  .hero{text-align:center;padding:2.2rem 0 1.6rem}
+  .hero img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 40px #db277733}
+  h1{font-family:Georgia,serif;font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;margin:1.1rem 0 .6rem;letter-spacing:-.02em}
+  .lede{color:var(--muted);font-size:1.12rem;line-height:1.55;max-width:36rem;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:2rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.25rem;box-shadow:0 6px 24px #7c3aed10}
+  .card .icon{font-size:1.5rem}
+  .card h2{font-size:1.05rem;margin:.6rem 0 .35rem}
+  .card p{color:var(--muted);line-height:1.5;margin:0;font-size:.96rem}
+  .quote{margin-top:1rem;background:linear-gradient(135deg,#4c1d95,#9d174d 60%,#b45309);color:#fff7ed;border-radius:24px;padding:2rem 1.6rem;text-align:center}
+  .quote p{font-family:Georgia,serif;font-style:italic;font-size:clamp(1.35rem,4vw,1.9rem);line-height:1.35;margin:0}
+  .quote small{display:block;margin-top:.8rem;opacity:.85;font-size:.85rem}
+  .profiles{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.6rem}
+  .profile{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem .4rem .45rem;font-weight:600;font-size:.95rem}
+  .avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:700}
+  .a1{background:linear-gradient(135deg,var(--violet),var(--pink))}
+  .a2{background:linear-gradient(135deg,var(--pink),var(--amber))}
+  footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 1.25rem 2.5rem}
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#f5eefc;--muted:#c4b5d9;--paper:#1b1026;--card:#26163a;--line:#3d2658}
+    .badge{background:#2e1a47;border-color:#4c2a73;color:#ddd6fe}
+    .profile{background:#26163a}
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="Inspiragram logo">
+  <div class="wordmark">Inspira<span>gram</span></div>
+  <div class="badge">Coming soon</div>
+</header>
+
+<main>
+  <section class="hero">
+    <img src="logo.svg" alt="">
+    <h1>An Instagram<br>of inspiration</h1>
+    <p class="lede">Readers sharing the books they want to read — and the quotes that keep them going. No noise, just inspiration.</p>
+    <div class="profiles" aria-label="First profiles">
+      <div class="profile"><span class="avatar a1">O</span>@oskywalker</div>
+      <div class="profile"><span class="avatar a2">E</span>@eggycapture</div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <div class="icon" aria-hidden="true">📚</div>
+      <h2>Books to read</h2>
+      <p>Every reader keeps a shelf of books they want to read, are reading, or have finished — with a note on why.</p>
+    </article>
+    <article class="card">
+      <div class="icon" aria-hidden="true">✨</div>
+      <h2>Inspiring quotes</h2>
+      <p>Short phrases worth keeping, shared by the people who found them, ready to save and revisit.</p>
+    </article>
+    <article class="card">
+      <div class="icon" aria-hidden="true">👥</div>
+      <h2>Reader profiles</h2>
+      <p>Follow other readers, discover their shelves, and let their inspiration feed yours.</p>
+    </article>
+  </section>
+
+  <section class="quote">
+    <p>“Safety does not kill the game; it makes it possible.”</p>
+    <small>From the Reflexiones collection</small>
+  </section>
+</main>
+
+<footer>Inspiragram is being prepared. This is a provisional page.</footer>
+</body>
+</html>
