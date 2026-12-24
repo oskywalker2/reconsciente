@@ -5,88 +5,345 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inspiragram — an Instagram of inspiration</title>
 <meta name="description" content="Inspiragram: readers sharing books they want to read and inspiring quotes.">
+<meta property="og:title" content="Inspiragram — an Instagram of inspiration">
+<meta property="og:description" content="Books to read and quotes worth keeping, shared by readers.">
+<meta property="og:image" content="https://reconsciente.es/inspiragram/logo.svg">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="logo.svg">
 <meta name="theme-color" content="#7c3aed">
 <style>
-  :root{--ink:#241332;--muted:#6b5b7a;--paper:#fffaf3;--card:#fff;--line:#f0e2ef;--violet:#7c3aed;--pink:#db2777;--amber:#f59e0b}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:
-    radial-gradient(60rem 30rem at 110% -10%,#fde68a66,transparent 60%),
-    radial-gradient(50rem 28rem at -10% 0,#ddd6fe88,transparent 60%),var(--paper)}
-  header{max-width:64rem;margin:0 auto;padding:1.1rem 1.25rem;display:flex;align-items:center;gap:.7rem}
-  header img{width:44px;height:44px;border-radius:12px}
-  .wordmark{font-family:Georgia,"Times New Roman",serif;font-size:1.65rem;font-weight:700;letter-spacing:-.02em}
-  .wordmark span{background:linear-gradient(90deg,var(--violet),var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .badge{margin-left:auto;font-size:.78rem;font-weight:600;color:var(--violet);border:1px solid #ddd6fe;background:#f5f3ff;padding:.35rem .7rem;border-radius:999px}
-  main{max-width:64rem;margin:0 auto;padding:1rem 1.25rem 3.5rem}
-  .hero{text-align:center;padding:2.2rem 0 1.6rem}
-  .hero img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 40px #db277733}
-  h1{font-family:Georgia,serif;font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;margin:1.1rem 0 .6rem;letter-spacing:-.02em}
-  .lede{color:var(--muted);font-size:1.12rem;line-height:1.55;max-width:36rem;margin:0 auto}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:2rem}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.25rem;box-shadow:0 6px 24px #7c3aed10}
-  .card .icon{font-size:1.5rem}
-  .card h2{font-size:1.05rem;margin:.6rem 0 .35rem}
-  .card p{color:var(--muted);line-height:1.5;margin:0;font-size:.96rem}
-  .quote{margin-top:1rem;background:linear-gradient(135deg,#4c1d95,#9d174d 60%,#b45309);color:#fff7ed;border-radius:24px;padding:2rem 1.6rem;text-align:center}
-  .quote p{font-family:Georgia,serif;font-style:italic;font-size:clamp(1.35rem,4vw,1.9rem);line-height:1.35;margin:0}
-  .quote small{display:block;margin-top:.8rem;opacity:.85;font-size:.85rem}
-  .profiles{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.6rem}
-  .profile{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem .4rem .45rem;font-weight:600;font-size:.95rem}
-  .avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:700}
-  .a1{background:linear-gradient(135deg,var(--violet),var(--pink))}
-  .a2{background:linear-gradient(135deg,var(--pink),var(--amber))}
-  footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 1.25rem 2.5rem}
-  @media (prefers-color-scheme:dark){
-    :root{--ink:#f5eefc;--muted:#c4b5d9;--paper:#1b1026;--card:#26163a;--line:#3d2658}
-    .badge{background:#2e1a47;border-color:#4c2a73;color:#ddd6fe}
-    .profile{background:#26163a}
-  }
+:root{--ink:#241332;--muted:#6b5b7a;--paper:#fffaf3;--card:#fff;--line:#f0e2ef;--violet:#7c3aed;--pink:#db2777;--amber:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(60rem 30rem at 110% -10%,#fde68a66,transparent 60%),radial-gradient(50rem 28rem at -10% 0,#ddd6fe88,transparent 60%),var(--paper)}
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--paper) 86%,transparent);border-bottom:1px solid var(--line)}
+.hwrap{max-width:64rem;margin:auto;padding:.7rem 1.25rem;display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.hwrap img{width:40px;height:40px;border-radius:11px}.wordmark{font-family:Georgia,serif;font-size:1.5rem;font-weight:700}
+.wordmark span{background:linear-gradient(90deg,var(--violet),var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hwrap input{margin-left:auto;padding:.55rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);min-width:0;width:min(240px,42vw)}
+main{max-width:64rem;margin:auto;padding:1rem 1.25rem 3.5rem}
+.lede{color:var(--muted);margin:.4rem 0 1rem}
+.stories{display:flex;gap:1rem;overflow-x:auto;padding:.6rem .2rem 1rem}
+.story{background:none;border:0;color:var(--ink);cursor:pointer;text-align:center;font-size:.78rem;flex:0 0 auto}
+.ring{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--violet),var(--pink),var(--amber));margin:auto}
+.ring div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.25rem;border:3px solid var(--paper)}
+.story.on{font-weight:800}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 1rem}
+.tabs button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.5rem 1rem;border-radius:999px;cursor:pointer;font-weight:600}
+.tabs button.on{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-color:transparent}
+.profilebox,.composer,.authbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.1rem 1.25rem;margin-bottom:1rem}
+.profilebox h2{margin:.1rem 0}.profilebox p{color:var(--muted);margin:.3rem 0}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
+.post{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.phead{display:flex;gap:.6rem;align-items:center;padding:.8rem 1rem}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:0 0 auto}
+.phead b{display:block;font-size:.92rem}.phead small{color:var(--muted)}
+.kind{margin-left:auto;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--violet)}
+.cover{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;padding:1.4rem;color:#fff}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover.hasimg{padding:0}
+.cover .t{font-family:Georgia,serif;font-size:1.55rem;line-height:1.2;font-weight:700}
+.cover .a{margin-top:.6rem;opacity:.9}
+.quote{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;padding:1.5rem;color:#fff7ed}
+.quote p{font-family:Georgia,serif;font-style:italic;font-size:1.3rem;line-height:1.4;margin:0}
+.pbody{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.55rem;flex:1}
+.pbody p{margin:0;color:var(--muted);line-height:1.5;font-size:.94rem}
+.src{font-size:.82rem}.src a{color:var(--violet)}
+.actions{margin-top:auto;display:flex;gap:.5rem;align-items:center}
+.actions button{border:0;background:none;cursor:pointer;font-size:1.05rem;color:var(--ink);padding:.2rem}
+.actions .n{font-size:.85rem;color:var(--muted)}
+.comments{font-size:.86rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.5rem;display:flex;flex-direction:column;gap:.3rem}
+.comments b{color:var(--ink)}
+.commentform{display:flex;gap:.4rem}.commentform input{flex:1;min-width:0}
+.composer h2,.authbox h2{margin:.1rem 0 .8rem;font-family:Georgia,serif}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+label{font-size:.85rem;font-weight:600;display:flex;flex-direction:column;gap:.35rem}
+input,select,textarea{padding:.6rem .75rem;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-weight:400}
+textarea{grid-column:1/-1}
+.coverprev{position:relative;border:2px dashed var(--line);border-radius:16px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--muted);overflow:hidden;cursor:pointer}
+.coverprev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.coverprev .hint{position:relative;z-index:1;background:color-mix(in srgb,var(--card) 82%,transparent);padding:.5rem .9rem;border-radius:999px;font-size:.85rem}
+.coverprev:hover .hint{background:var(--violet);color:#fff}
+.note{color:var(--muted);font-size:.85rem}
+.primary{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border:0;padding:.7rem 1.4rem;border-radius:999px;font-weight:700;cursor:pointer;margin-top:.9rem}
+.primary:disabled{opacity:.55;cursor:wait}
+#more{display:block;margin:1.4rem auto}
+.authbox{max-width:30rem;margin:1rem auto}
+.authbox .tabs{justify-content:center}
+.error{color:#b91c1c;font-size:.9rem;min-height:1.2em}
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 1.25rem 2.5rem}
+@media (prefers-color-scheme:dark){:root{--ink:#f5eefc;--muted:#c4b5d9;--paper:#1b1026;--card:#26163a;--line:#3d2658}}
 </style>
 </head>
 <body>
-<header>
-  <img src="logo.svg" alt="Inspiragram logo">
-  <div class="wordmark">Inspira<span>gram</span></div>
-  <div class="badge">Coming soon</div>
-</header>
+<header><div class="hwrap">
+<img src="logo.svg" alt="Inspiragram logo">
+<div class="wordmark">Inspira<span>gram</span></div>
+<input id="search" type="search" placeholder="Search books, quotes, readers…" aria-label="Search">
+<button class="btn" id="authbtn">Log in</button>
+</div></header>
 
 <main>
-  <section class="hero">
-    <img src="logo.svg" alt="">
-    <h1>An Instagram<br>of inspiration</h1>
-    <p class="lede">Readers sharing the books they want to read — and the quotes that keep them going. No noise, just inspiration.</p>
-    <div class="profiles" aria-label="First profiles">
-      <div class="profile"><span class="avatar a1">O</span>@oskywalker</div>
-      <div class="profile"><span class="avatar a2">E</span>@eggycapture</div>
-    </div>
-  </section>
+<p class="lede">An Instagram of inspiration: readers sharing the books they want to read — and the quotes that keep them going.</p>
 
-  <section class="grid">
-    <article class="card">
-      <div class="icon" aria-hidden="true">📚</div>
-      <h2>Books to read</h2>
-      <p>Every reader keeps a shelf of books they want to read, are reading, or have finished — with a note on why.</p>
-    </article>
-    <article class="card">
-      <div class="icon" aria-hidden="true">✨</div>
-      <h2>Inspiring quotes</h2>
-      <p>Short phrases worth keeping, shared by the people who found them, ready to save and revisit.</p>
-    </article>
-    <article class="card">
-      <div class="icon" aria-hidden="true">👥</div>
-      <h2>Reader profiles</h2>
-      <p>Follow other readers, discover their shelves, and let their inspiration feed yours.</p>
-    </article>
-  </section>
+<section class="authbox" id="authbox" hidden>
+<h2 id="auth-title">Welcome back</h2>
+<div class="tabs" id="auth-tabs">
+<button data-auth="login" class="on">Log in</button>
+<button data-auth="register">Create account</button>
+<button data-auth="claim">Claim profile</button>
+</div>
+<div class="fgrid">
+<label>Username <input id="a-handle" autocomplete="username" placeholder="your.username"></label>
+<label>Password <input id="a-password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+<label id="a-name-wrap" hidden>Display name <input id="a-name" placeholder="Your name"></label>
+<label id="a-bio-wrap" hidden>Bio <input id="a-bio" placeholder="What inspires you?"></label>
+<label id="a-code-wrap" hidden>Claim code <input id="a-code" placeholder="insp-xxxx-xxxx-xxxx">
+<span class="note">For existing profiles such as @oskywalker: enter the one-time code from the owner and choose your password.</span></label>
+</div>
+<p class="error" id="auth-error" role="alert"></p>
+<button class="primary" id="auth-submit">Log in</button>
+<button class="btn" id="auth-cancel" style="margin-left:.5rem">Cancel</button>
+<p class="note">Passwords are stored only as salted hashes in a private spreadsheet — never in plain text, and never in the public feed data.</p>
+</section>
 
-  <section class="quote">
-    <p>“Safety does not kill the game; it makes it possible.”</p>
-    <small>From the Reflexiones collection</small>
-  </section>
+<nav class="stories" id="stories" aria-label="Reader profiles"></nav>
+<div class="tabs" id="tabs">
+<button data-tab="all" class="on">All</button><button data-tab="book">Books</button>
+<button data-tab="quote">Quotes</button><button data-tab="saved">Saved</button>
+</div>
+<section class="profilebox" id="profilebox" hidden></section>
+<p class="note" id="status">Loading inspiration…</p>
+<section class="feed" id="feed"></section>
+<button class="btn" id="more" hidden>Show more</button>
+
+<section class="composer" id="composer">
+<h2>Share your inspiration</h2>
+<p class="note" id="composer-note">Log in to post, like, save and comment.</p>
+<div class="fgrid">
+<label>Type <select id="c-kind"><option value="book">Book I want to read</option><option value="quote">Inspiring quote</option></select></label>
+<label id="c-status-wrap">Shelf <select id="c-status"><option value="want">Want to read</option><option value="reading">Reading</option><option value="finished">Finished</option></select></label>
+<label>Title / quote <input id="c-head" placeholder="Book title, or the quote itself"></label>
+<label>Author <input id="c-author" placeholder="Author"></label>
+<label>Why it inspires you <textarea id="c-body" rows="3" placeholder="A note on why this book, or what this quote does to you…"></textarea></label>
+</div>
+<div class="fgrid" style="margin-top:.8rem">
+<div>
+<label>Book cover preview — hover and click to upload
+<span class="coverprev" id="coverprev" title="Upload a book cover image">
+<img id="coverimg" alt="" hidden><span class="hint" id="coverhint">📷 Upload cover image</span>
+</span></label>
+<input type="file" id="c-file" accept="image/*" hidden>
+</div>
+<label>…or paste a cover image URL <input id="c-coverurl" type="url" placeholder="https://…/cover.jpg">
+<span class="note">The preview updates as you type. Uploaded covers are resized in your browser and saved with your post in the Inspiragram spreadsheet.</span></label>
+</div>
+<button class="primary" id="publish">Publish</button>
+</section>
 </main>
+<footer>Inspiragram · Books to read &amp; quotes worth keeping · <a href="../">Reconsciente</a></footer>
 
-<footer>Inspiragram is being prepared. This is a provisional page.</footer>
+<script>
+const SHEET_ID="1qNdnCdWo5vSDY58KoDi-p2T-XA8lx79BKYK45SFDtSY";
+/* Apps Script web app URL (see apps-script.gs). Filled in after deployment. */
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxi0T3Gg69zBWUQwRvSm6_AsEI5GQQu2PLS9Wkb369LCWrROWj8rylHE43GNP2UDs7b/exec";
+const PALETTES=[["#7c3aed","#db2777"],["#0f766e","#2ec4b6"],["#b45309","#f59e0b"],["#1d4ed8","#4ea8de"],["#9d174d","#ef6fb0"],["#4c1d95","#7c6ff0"]];
+let users=[],posts=[],likes={},comments={},tab="all",profile=null,query="",shown=30;
+let myLikes=new Set(),saved=new Set();
+let session=JSON.parse(localStorage.getItem("inspiragram-session")||"null");
+let authMode="login";
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function gviz(tabName){
+  const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`);
+  const t=await r.text(), j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+  const cols=j.table.cols.map(c=>c.label);
+  return j.table.rows.map(row=>Object.fromEntries(cols.map((c,i)=>[c,row.c[i]?.v??""])));
+}
+async function api(payload){
+  if(!SCRIPT_URL) throw new Error("The dynamic backend is not connected yet.");
+  const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)});
+  const j=await r.json();
+  if(!j.ok) throw new Error(j.error||"Something went wrong.");
+  return j;
+}
+const userOf=h=>users.find(u=>u.handle===h)||{handle:h,name:h,bio:"",color:"#7c4dff"};
+function filtered(){
+  return posts.filter(p=>
+    (tab==="all"||(tab==="saved"?saved.has(p.sheet_key):p.kind===tab))&&
+    (!profile||p.user_handle===profile)&&
+    (!query||JSON.stringify(p).toLowerCase().includes(query)));
+}
+function renderAuth(){
+  $("authbtn").textContent=session?`@${session.handle} · Log out`:"Log in";
+  $("composer-note").textContent=session
+    ?`Posting as @${session.handle}. Your post goes to the shared Inspiragram spreadsheet.`
+    :"Log in to post, like, save and comment.";
+  $("publish").textContent=session?"Publish":"Log in to publish";
+}
+function openAuth(mode){
+  authMode=mode||"login";
+  document.querySelectorAll("#auth-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.auth===authMode));
+  $("auth-title").textContent={login:"Welcome back",register:"Join Inspiragram",claim:"Claim your profile"}[authMode];
+  $("auth-submit").textContent={login:"Log in",register:"Create account",claim:"Claim profile"}[authMode];
+  $("a-name-wrap").hidden=$("a-bio-wrap").hidden=authMode!=="register";
+  $("a-code-wrap").hidden=authMode!=="claim";
+  $("a-password").autocomplete=authMode==="login"?"current-password":"new-password";
+  $("auth-error").textContent="";
+  $("authbox").hidden=false;
+  $("authbox").scrollIntoView({behavior:"smooth",block:"center"});
+  $("a-handle").focus();
+}
+function requireLogin(){
+  if(session) return true;
+  openAuth("login");
+  return false;
+}
+$("authbtn").onclick=async()=>{
+  if(!session){openAuth("login");return}
+  try{await api({action:"logout",token:session.token})}catch(e){}
+  session=null;localStorage.removeItem("inspiragram-session");
+  myLikes=new Set();saved=new Set();renderAuth();render();
+};
+$("auth-tabs").onclick=e=>{if(e.target.dataset.auth)openAuth(e.target.dataset.auth)};
+$("auth-cancel").onclick=()=>{$("authbox").hidden=true};
+$("auth-submit").onclick=async()=>{
+  const btn=$("auth-submit");btn.disabled=true;$("auth-error").textContent="";
+  try{
+    const payload={action:authMode,handle:$("a-handle").value.trim().toLowerCase(),
+      password:$("a-password").value};
+    if(authMode==="register"){payload.name=$("a-name").value.trim();payload.bio=$("a-bio").value.trim()}
+    if(authMode==="claim")payload.code=$("a-code").value.trim();
+    const j=await api(payload);
+    session={handle:j.handle,token:j.token};
+    localStorage.setItem("inspiragram-session",JSON.stringify(session));
+    $("a-password").value="";$("authbox").hidden=true;
+    await load();renderAuth();
+  }catch(e){$("auth-error").textContent=e.message}
+  btn.disabled=false;
+};
+$("a-password").addEventListener("keydown",e=>{if(e.key==="Enter")$("auth-submit").click()});
+
+function renderStories(){
+  $("stories").innerHTML=users.map(u=>`<button class="story ${profile===u.handle?"on":""}" data-h="${esc(u.handle)}">
+    <span class="ring"><div style="background:${esc(u.color||"#7c4dff")}">${esc((u.name||u.handle)[0].toUpperCase())}</div></span>
+    @${esc(u.handle)}</button>`).join("");
+  document.querySelectorAll(".story").forEach(b=>b.onclick=()=>{profile=profile===b.dataset.h?null:b.dataset.h;shown=30;render()});
+}
+function render(){
+  const list=filtered(), box=$("profilebox");
+  if(profile){const u=userOf(profile),mine=posts.filter(p=>p.user_handle===profile);
+    box.hidden=false;box.innerHTML=`<h2>${esc(u.name)} <small>@${esc(u.handle)}</small></h2><p>${esc(u.bio)}</p>
+    <p><b>${mine.length}</b> posts · <b>${mine.filter(p=>p.kind==="book").length}</b> books · <b>${mine.filter(p=>p.kind==="quote").length}</b> quotes</p>`;
+  } else box.hidden=true;
+  $("status").textContent=list.length?`${list.length} posts${profile?" by @"+profile:""}`
+    :(tab==="saved"&&!session?"Log in to see your saved posts.":"Nothing here yet — be the first to share.");
+  $("feed").innerHTML=list.slice(0,shown).map(p=>{
+    const u=userOf(p.user_handle),pal=PALETTES[Math.abs(+p.palette||0)%PALETTES.length];
+    const cover=p.cover_url||p.cover||"";
+    const media=p.kind==="book"
+      ?(cover?`<div class="cover hasimg"><img src="${esc(cover)}" alt="Cover of ${esc(p.headline)}" loading="lazy"></div>`
+        :`<div class="cover" style="background:linear-gradient(135deg,${pal[0]},${pal[1]})"><div><div class="t">${esc(p.headline)}</div><div class="a">${esc(p.author)}</div></div></div>`)
+      :`<div class="quote" style="background:linear-gradient(135deg,${pal[0]},${pal[1]})"><p>“${esc(p.headline)}”</p></div>`;
+    const cs=(comments[p.sheet_key]||[]).map(c=>`<div><b>@${esc(c.user_handle)}</b> ${esc(c.body)}</div>`).join("");
+    return `<article class="post"><div class="phead"><span class="av" style="background:${esc(u.color||"#7c4dff")}">${esc((u.name||u.handle)[0].toUpperCase())}</span>
+      <span><b>@${esc(p.user_handle)}</b><small>${esc(u.name)}</small></span>
+      <span class="kind">${p.kind==="book"?esc({want:"Want to read",reading:"Reading",finished:"Finished"}[p.status]||"Book"):"Quote"}</span></div>
+      ${media}<div class="pbody">
+      ${p.kind==="quote"&&p.author?`<p><b>— ${esc(p.author)}</b></p>`:""}
+      ${p.body?`<p>${esc(p.body)}</p>`:""}
+      ${p.source_url?`<p class="src">From <a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_label||"original")}</a></p>`:""}
+      <div class="comments">${cs}
+        <form class="commentform" data-comment="${esc(p.sheet_key)}">
+          <input placeholder="Add a comment…" maxlength="500" aria-label="Add a comment">
+          <button class="btn" type="submit">Post</button>
+        </form>
+      </div>
+      <div class="actions"><button data-like="${esc(p.sheet_key)}" aria-label="Like">${myLikes.has(p.sheet_key)?"❤️":"🤍"}</button><span class="n">${likes[p.sheet_key]||0}</span>
+      <button data-save="${esc(p.sheet_key)}" aria-label="Save">${saved.has(p.sheet_key)?"🔖":"🏷️"}</button></div>
+      </div></article>`}).join("");
+  $("more").hidden=list.length<=shown;
+  document.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>toggle("toggleLike",b.dataset.like,myLikes));
+  document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>toggle("toggleSave",b.dataset.save,saved));
+  document.querySelectorAll("[data-comment]").forEach(f=>f.onsubmit=async e=>{
+    e.preventDefault();if(!requireLogin())return;
+    const input=f.querySelector("input"),body=input.value.trim();if(!body)return;
+    input.disabled=true;
+    try{await api({action:"addComment",token:session.token,post_key:f.dataset.comment,body});await load()}
+    catch(err){alert(err.message);input.disabled=false}
+  });
+}
+async function toggle(action,key,set){
+  if(!requireLogin())return;
+  try{
+    const j=await api({action,token:session.token,post_key:key});
+    j.active?set.add(key):set.delete(key);
+    if(action==="toggleLike")likes[key]=j.count;
+    render();
+  }catch(e){alert(e.message)}
+}
+$("tabs").onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;shown=30;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===e.target));render()}};
+$("search").oninput=e=>{query=e.target.value.trim().toLowerCase();shown=30;render()};
+$("more").onclick=()=>{shown+=30;render()};
+
+/* Book cover upload: file or URL, live preview */
+let coverData="",coverIsFile=false;
+function setCover(src,isFile){coverData=src||"";coverIsFile=!!isFile;
+  const img=$("coverimg");img.hidden=!src;if(src)img.src=src;
+  $("coverhint").textContent=src?"📷 Change cover image":"📷 Upload cover image"}
+$("coverprev").onclick=()=>$("c-file").click();
+$("c-file").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{const s=Math.min(1,600/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);setCover(c.toDataURL("image/jpeg",.82),true);URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(f)};
+$("c-coverurl").oninput=e=>setCover(e.target.value.trim(),false);
+$("c-kind").onchange=e=>{$("c-status-wrap").style.visibility=e.target.value==="book"?"visible":"hidden"};
+$("publish").onclick=async()=>{
+  if(!requireLogin())return;
+  const head=$("c-head").value.trim();if(!head){$("c-head").focus();return}
+  const btn=$("publish");btn.disabled=true;btn.textContent="Publishing…";
+  try{
+    const payload={action:"createPost",token:session.token,kind:$("c-kind").value,
+      headline:head,author:$("c-author").value.trim(),body:$("c-body").value.trim(),
+      status:$("c-status").value,palette:String(Math.floor(Math.random()*PALETTES.length))};
+    if(payload.kind==="book"&&coverData){
+      if(coverIsFile)payload.cover_data=coverData;else payload.cover_url=coverData;
+    }
+    await api(payload);
+    profile=null;tab="all";shown=30;
+    $("c-head").value=$("c-author").value=$("c-body").value=$("c-coverurl").value="";setCover("");
+    document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab==="all"));
+    await load();window.scrollTo({top:0,behavior:"smooth"});
+  }catch(e){alert(e.message)}
+  btn.disabled=false;renderAuth();
+};
+
+async function load(){
+  try{
+    const [u,p,l,s,c]=await Promise.all([gviz("Users"),gviz("Posts"),gviz("Likes"),gviz("Saves"),gviz("Comments")]);
+    users=u.filter(x=>x.handle);posts=p.filter(x=>x.sheet_key).reverse();
+    likes={};comments={};myLikes=new Set();saved=new Set();
+    l.forEach(x=>{likes[x.post_key]=(likes[x.post_key]||0)+1;
+      if(session&&x.user_handle===session.handle)myLikes.add(x.post_key)});
+    s.forEach(x=>{if(session&&x.user_handle===session.handle)saved.add(x.post_key)});
+    c.forEach(x=>{(comments[x.post_key]??=[]).push(x)});
+  }catch(e){
+    users=[{handle:"oskywalker",name:"Oskywalker",bio:"Lines on love, presence and the body — from Reflexiones and Bhaktipedia, in English.",color:"#7c4dff"},
+           {handle:"eggycapture",name:"Eggy Capture",bio:"Catching moments before they hatch.",color:"#f2c14e"}];
+    posts=[{sheet_key:"fallback-1",user_handle:"oskywalker",kind:"quote",headline:"Safety does not kill the game; it makes it possible.",author:"",body:"",palette:"0",source_label:"Reflexiones",source_url:"https://reconsciente.es/reflexiones.html?frase=172"}];
+    $("status").textContent="Could not reach the Inspiragram spreadsheet — showing a small preview.";
+  }
+  renderStories();render();
+}
+(async()=>{
+  renderAuth();
+  if(session&&SCRIPT_URL){
+    try{const j=await api({action:"me",token:session.token});
+      session.handle=j.handle;localStorage.setItem("inspiragram-session",JSON.stringify(session));renderAuth();
+    }catch(e){session=null;localStorage.removeItem("inspiragram-session");renderAuth()}
+  }
+  await load();
+})();
+</script>
 </body>
 </html>
