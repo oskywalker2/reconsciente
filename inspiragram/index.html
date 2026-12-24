@@ -35,6 +35,14 @@ main{max-width:64rem;margin:auto;padding:1rem 1.25rem 3.5rem}
 .tabs button.on{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-color:transparent}
 .profilebox,.composer,.authbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.1rem 1.25rem;margin-bottom:1rem}
 .profilebox h2{margin:.1rem 0}.profilebox p{color:var(--muted);margin:.3rem 0}
+.followbtn{border:0;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;padding:.5rem 1.1rem;border-radius:999px;cursor:pointer;font-weight:700;margin-top:.5rem}
+.followbtn.on{background:var(--card);color:var(--violet);border:1px solid var(--violet)}
+.followbtn:disabled{opacity:.55;cursor:wait}
+.userresults{margin-bottom:1rem}.userresults h2{font-family:Georgia,serif;margin:.2rem 0 .6rem}
+.usercard{display:flex;gap:.7rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.7rem 1rem;margin-bottom:.5rem;cursor:pointer;text-align:left;width:100%;color:var(--ink);font:inherit}
+.usercard .meta{flex:1;min-width:0}.usercard b{display:block}.usercard small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.usercard .followbtn{margin-top:0;flex:0 0 auto}
+.linklike{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
 .post{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .phead{display:flex;gap:.6rem;align-items:center;padding:.8rem 1rem}
@@ -125,8 +133,9 @@ main{padding-left:1rem;padding-right:1rem}
 <nav class="stories" id="stories" aria-label="Reader profiles"></nav>
 <div class="tabs" id="tabs">
 <button data-tab="all" class="on">All</button><button data-tab="book">Books</button>
-<button data-tab="quote">Quotes</button><button data-tab="saved">Saved</button>
+<button data-tab="quote">Quotes</button><button data-tab="following">Following</button><button data-tab="saved">Saved</button>
 </div>
+<section class="userresults" id="userresults" hidden></section>
 <section class="profilebox" id="profilebox" hidden></section>
 <p class="note" id="status">Loading inspiration…</p>
 <section class="feed" id="feed"></section>
@@ -163,8 +172,9 @@ const SHEET_ID="1qNdnCdWo5vSDY58KoDi-p2T-XA8lx79BKYK45SFDtSY";
 /* Apps Script web app URL (see apps-script.gs). Filled in after deployment. */
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxi0T3Gg69zBWUQwRvSm6_AsEI5GQQu2PLS9Wkb369LCWrROWj8rylHE43GNP2UDs7b/exec";
 const PALETTES=[["#7c3aed","#db2777"],["#0f766e","#2ec4b6"],["#b45309","#f59e0b"],["#1d4ed8","#4ea8de"],["#9d174d","#ef6fb0"],["#4c1d95","#7c6ff0"]];
-let users=[],posts=[],likes={},comments={},tab="all",profile=null,query="",shown=30;
-let myLikes=new Set(),saved=new Set();
+let users=[],posts=[],likes={},comments={},follows=[],tab="all",profile=null,query="",shown=30;
+let myLikes=new Set(),saved=new Set(),sheetFollowing=new Set();
+let followOverrides=JSON.parse(localStorage.getItem("inspiragram-follow-overrides")||"{}");
 let session=JSON.parse(localStorage.getItem("inspiragram-session")||"null");
 let authMode="login";
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -172,8 +182,9 @@ const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g
 async function gviz(tabName){
   const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`);
   const t=await r.text(), j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
-  const cols=j.table.cols.map(c=>c.label);
-  return j.table.rows.map(row=>Object.fromEntries(cols.map((c,i)=>[c,row.c[i]?.v??""])));
+  let cols=j.table.cols.map(c=>c.label),rows=j.table.rows;
+  if(cols.every(c=>!c)&&rows.length){cols=rows[0].c.map(c=>String(c?.v??""));rows=rows.slice(1)}
+  return rows.map(row=>Object.fromEntries(cols.map((c,i)=>[c,row.c[i]?.v??""])));
 }
 async function api(payload){
   if(!SCRIPT_URL) throw new Error("The dynamic backend is not connected yet.");
@@ -184,9 +195,38 @@ async function api(payload){
   return j;
 }
 const userOf=h=>users.find(u=>u.handle===h)||{handle:h,name:h,bio:"",color:"#7c4dff"};
+function effectiveFollowing(){
+  const set=new Set(sheetFollowing);
+  if(session)Object.entries(followOverrides).forEach(([k,v])=>{
+    const [who,target]=k.split(":");
+    if(who===session.handle)v?set.add(target):set.delete(target)});
+  return set;
+}
+const isFollowing=h=>effectiveFollowing().has(h);
+function followerCount(h){
+  let n=follows.filter(f=>f.following_handle===h).length;
+  if(session&&session.handle!==h){
+    const key=session.handle+":"+h;
+    if(key in followOverrides)n+=followOverrides[key]&&!sheetFollowing.has(h)?1:!followOverrides[key]&&sheetFollowing.has(h)?-1:0;
+  }
+  return Math.max(0,n);
+}
+function followingCount(h){
+  return session&&h===session.handle?effectiveFollowing().size
+    :follows.filter(f=>f.follower_handle===h).length;
+}
+const followBtn=h=>session&&session.handle===h?""
+  :`<button class="followbtn ${isFollowing(h)?"on":""}" data-follow="${esc(h)}" aria-pressed="${isFollowing(h)}">${isFollowing(h)?"Following":"Follow"}</button>`;
+function matchingUsers(){
+  if(!query)return[];
+  const q=query.replace(/^@/,"");
+  return users.filter(u=>[u.handle,u.name,u.bio].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>(b.handle.toLowerCase().startsWith(q)-a.handle.toLowerCase().startsWith(q)));
+}
 function filtered(){
+  const following=effectiveFollowing();
   return posts.filter(p=>
-    (tab==="all"||(tab==="saved"?saved.has(p.sheet_key):p.kind===tab))&&
+    (tab==="all"||(tab==="saved"?saved.has(p.sheet_key):tab==="following"?following.has(p.user_handle):p.kind===tab))&&
     (!profile||p.user_handle===profile)&&
     (!query||JSON.stringify(p).toLowerCase().includes(query)));
 }
@@ -226,7 +266,7 @@ $("authbtn").onclick=async()=>{
     openAuth("login");return}
   try{await api({action:"logout",token:session.token})}catch(e){}
   session=null;localStorage.removeItem("inspiragram-session");
-  myLikes=new Set();saved=new Set();renderAuth();render();
+  myLikes=new Set();saved=new Set();sheetFollowing=new Set();renderAuth();render();
 };
 $("auth-links").onclick=e=>{if(e.target.dataset.auth)openAuth(e.target.dataset.auth)};
 $("auth-form").onsubmit=async e=>{
@@ -253,13 +293,25 @@ function renderStories(){
   document.querySelectorAll(".story").forEach(b=>b.onclick=()=>{profile=profile===b.dataset.h?null:b.dataset.h;shown=30;render()});
 }
 function render(){
-  const list=filtered(), box=$("profilebox");
+  const list=filtered(), box=$("profilebox"), found=matchingUsers(), ur=$("userresults");
+  ur.hidden=!found.length;
+  if(found.length)ur.innerHTML=`<h2>Readers</h2>`+found.map(u=>`<div class="usercard" data-profile="${esc(u.handle)}" role="button" tabindex="0">
+    <span class="av" style="background:${esc(u.color||"#7c4dff")}">${esc((u.name||u.handle)[0].toUpperCase())}</span>
+    <span class="meta"><b>${esc(u.name)} <small style="display:inline">@${esc(u.handle)}</small></b><small>${esc(u.bio||"")}</small>
+    <small>${posts.filter(p=>p.user_handle===u.handle).length} posts · ${followerCount(u.handle)} followers</small></span>
+    ${followBtn(u.handle)}</div>`).join("");
   if(profile){const u=userOf(profile),mine=posts.filter(p=>p.user_handle===profile);
     box.hidden=false;box.innerHTML=`<h2>${esc(u.name)} <small>@${esc(u.handle)}</small></h2><p>${esc(u.bio)}</p>
-    <p><b>${mine.length}</b> posts · <b>${mine.filter(p=>p.kind==="book").length}</b> books · <b>${mine.filter(p=>p.kind==="quote").length}</b> quotes</p>`;
+    <p><b>${mine.length}</b> posts · <b>${mine.filter(p=>p.kind==="book").length}</b> books · <b>${mine.filter(p=>p.kind==="quote").length}</b> quotes</p>
+    <p><b>${followerCount(profile)}</b> followers · <b>${followingCount(profile)}</b> following</p>
+    ${followBtn(profile)}`;
   } else box.hidden=true;
-  $("status").textContent=list.length?`${list.length} posts${profile?" by @"+profile:""}`
-    :(tab==="saved"&&!session?"Log in to see your saved posts.":"Nothing here yet — be the first to share.");
+  $("status").textContent=list.length?`${list.length} posts${profile?" by @"+profile:""}${tab==="following"?" from readers you follow":""}`
+    :tab==="following"&&!session?"Log in to see posts from readers you follow."
+    :tab==="following"&&!effectiveFollowing().size?"You are not following anyone yet — search for a reader above, or tap a profile and press Follow."
+    :tab==="saved"&&!session?"Log in to see your saved posts."
+    :found.length?"No posts match that search."
+    :"Nothing here yet — be the first to share.";
   $("feed").innerHTML=list.slice(0,shown).map(p=>{
     const u=userOf(p.user_handle),pal=PALETTES[Math.abs(+p.palette||0)%PALETTES.length];
     const cover=p.cover_url||p.cover||"";
@@ -269,7 +321,7 @@ function render(){
       :`<div class="quote" style="background:linear-gradient(135deg,${pal[0]},${pal[1]})"><p>“${esc(p.headline)}”</p></div>`;
     const cs=(comments[p.sheet_key]||[]).map(c=>`<div><b>@${esc(c.user_handle)}</b> ${esc(c.body)}</div>`).join("");
     return `<article class="post"><div class="phead"><span class="av" style="background:${esc(u.color||"#7c4dff")}">${esc((u.name||u.handle)[0].toUpperCase())}</span>
-      <span><b>@${esc(p.user_handle)}</b><small>${esc(u.name)}</small></span>
+      <button class="linklike" data-profile="${esc(p.user_handle)}"><b>@${esc(p.user_handle)}</b><small>${esc(u.name)}</small></button>
       <span class="kind">${p.kind==="book"?esc({want:"Want to read",reading:"Reading",finished:"Finished"}[p.status]||"Book"):"Quote"}</span></div>
       ${media}<div class="pbody">
       ${p.kind==="quote"&&p.author?`<p><b>— ${esc(p.author)}</b></p>`:""}
@@ -287,6 +339,10 @@ function render(){
   $("more").hidden=list.length<=shown;
   document.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>toggle("toggleLike",b.dataset.like,myLikes));
   document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>toggle("toggleSave",b.dataset.save,saved));
+  document.querySelectorAll("[data-follow]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleFollow(b.dataset.follow,b)});
+  document.querySelectorAll("[data-profile]").forEach(el=>{
+    const open=()=>{profile=el.dataset.profile;shown=30;render();window.scrollTo({top:0,behavior:"smooth"})};
+    el.onclick=open;el.onkeydown=e=>{if(e.key==="Enter")open()}});
   document.querySelectorAll("[data-comment]").forEach(f=>f.onsubmit=async e=>{
     e.preventDefault();if(!requireLogin())return;
     const input=f.querySelector("input"),body=input.value.trim();if(!body)return;
@@ -304,7 +360,42 @@ async function toggle(action,key,set){
     render();
   }catch(e){alert(e.message)}
 }
-$("tabs").onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;shown=30;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===e.target));render()}};
+async function toggleFollow(target,btn){
+  if(!requireLogin())return;
+  if(btn){btn.disabled=true;btn.textContent="…"}
+  try{
+    const j=await api({action:"toggleFollow",token:session.token,following_handle:target});
+    delete followOverrides[session.handle+":"+target];
+    localStorage.setItem("inspiragram-follow-overrides",JSON.stringify(followOverrides));
+    follows=follows.filter(f=>!(f.follower_handle===session.handle&&f.following_handle===target));
+    if(j.active){follows.push({follower_handle:session.handle,following_handle:target});sheetFollowing.add(target)}
+    else sheetFollowing.delete(target);
+  }catch(e){
+    if(/unknown action/i.test(e.message)){
+      /* Backend not redeployed yet: remember the follow on this device;
+         it syncs to the sheet automatically once toggleFollow is live. */
+      followOverrides[session.handle+":"+target]=!isFollowing(target);
+      localStorage.setItem("inspiragram-follow-overrides",JSON.stringify(followOverrides));
+    }else{alert(e.message)}
+  }
+  render();
+}
+async function syncFollowOverrides(){
+  if(!session)return;
+  for(const [key,desired] of Object.entries(followOverrides)){
+    const [who,target]=key.split(":");
+    if(who!==session.handle||desired===sheetFollowing.has(target))continue;
+    try{
+      const j=await api({action:"toggleFollow",token:session.token,following_handle:target});
+      delete followOverrides[key];
+      follows=follows.filter(f=>!(f.follower_handle===who&&f.following_handle===target));
+      if(j.active){follows.push({follower_handle:who,following_handle:target});sheetFollowing.add(target)}
+      else sheetFollowing.delete(target);
+    }catch(e){break}
+  }
+  localStorage.setItem("inspiragram-follow-overrides",JSON.stringify(followOverrides));
+}
+$("tabs").onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;shown=30;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===e.target));render();if(tab==="following"&&!session)openAuth("login")}};
 $("search").oninput=e=>{query=e.target.value.trim().toLowerCase();shown=30;render()};
 $("more").onclick=()=>{shown+=30;render()};
 
@@ -343,9 +434,11 @@ $("publish").onclick=async()=>{
 
 async function load(){
   try{
-    const [u,p,l,s,c]=await Promise.all([gviz("Users"),gviz("Posts"),gviz("Likes"),gviz("Saves"),gviz("Comments")]);
+    const [u,p,l,s,c,f]=await Promise.all([gviz("Users"),gviz("Posts"),gviz("Likes"),gviz("Saves"),gviz("Comments"),gviz("Follows").catch(()=>[])]);
     users=u.filter(x=>x.handle);posts=p.filter(x=>x.sheet_key).reverse();
-    likes={};comments={};myLikes=new Set();saved=new Set();
+    likes={};comments={};myLikes=new Set();saved=new Set();sheetFollowing=new Set();
+    follows=f.filter(x=>x.follower_handle&&x.following_handle&&x.follower_handle!=="follower_handle");
+    follows.forEach(x=>{if(session&&x.follower_handle===session.handle)sheetFollowing.add(x.following_handle)});
     l.forEach(x=>{likes[x.post_key]=(likes[x.post_key]||0)+1;
       if(session&&x.user_handle===session.handle)myLikes.add(x.post_key)});
     s.forEach(x=>{if(session&&x.user_handle===session.handle)saved.add(x.post_key)});
@@ -356,6 +449,7 @@ async function load(){
     posts=[{sheet_key:"fallback-1",user_handle:"oskywalker",kind:"quote",headline:"Safety does not kill the game; it makes it possible.",author:"",body:"",palette:"0",source_label:"Reflexiones",source_url:"https://reconsciente.es/reflexiones.html?frase=172"}];
     $("status").textContent="Could not reach the Inspiragram spreadsheet — showing a small preview.";
   }
+  await syncFollowOverrides();
   renderStories();render();
 }
 (async()=>{
