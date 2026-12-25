@@ -419,7 +419,7 @@ function postCard(p){
       ${media}<div class="pbody">
       ${p.kind==="quote"&&p.author?`<p><b>— ${esc(p.author)}</b></p>`:""}
       ${p.body?`<p>${esc(p.body)}</p>`:""}
-      ${p.source_url?`<p class="src">From <a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_label||"original")}</a></p>`:""}
+      ${p.source_url?(String(p.source_label||"").includes("podcast")?`<p class="src">🎧 <a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_label)}</a></p>`:`<p class="src">From <a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_label||"original")}</a></p>`):""}
       <div class="comments">${cs}
         <form class="commentform" data-comment="${esc(p.sheet_key)}">
           <input placeholder="Add a comment…" maxlength="500" aria-label="Add a comment">
