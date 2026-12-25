@@ -55,6 +55,12 @@
   .row .grow{flex:1;min-width:200px}
   footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1rem}
   .badge{display:inline-block;background:#efe7d2;border-radius:999px;padding:.15rem .7rem;font-family:sans-serif;font-size:.8rem;margin:.15rem}
+  select{width:100%;padding:.75rem .9rem;border:1px solid var(--line);border-radius:10px;font-size:1.05rem;font-family:sans-serif;background:#fff;color:var(--ink)}
+  .gasto{border-top:1px solid var(--line);padding:.6rem 0;display:flex;gap:.6rem;align-items:baseline}
+  .gasto .grow{flex:1}
+  .gasto .del{background:none;color:#b03a2e;padding:.2rem .4rem;font-size:.8rem}
+  .chk-persona{display:flex;gap:.4rem;align-items:center;font-family:sans-serif;font-size:.95rem;color:var(--ink);cursor:pointer}
+  .chk-persona input{width:1.25rem;height:1.25rem}
 </style>
 </head>
 <body>
@@ -94,6 +100,42 @@
   </div>
   <p class="small" id="rateInfo">Tipo orientativo del 18 de diciembre de 2026. Pulsa «Actualizar» con conexión para traer el tipo del día; si no hay conexión, edítalo a mano.</p>
   <p class="small">Truco mental: divide los pesos entre 3.700 para tener los euros aproximados. 100.000 COP ≈ 27 € · 50.000 COP ≈ 13,5 € · 10.000 COP ≈ 2,7 €.</p>
+</section>
+
+<section id="gastos" class="collapsed">
+  <h2>🧾 Gastos compartidos</h2>
+  <p class="small">Apunta quién pagó qué y entre quiénes se reparte: se guarda en la hoja compartida y los saldos se calculan solos, en pesos y en euros al tipo del conversor.</p>
+  <div class="row">
+    <div class="grow">
+      <label for="gPago">Quién pagó</label>
+      <select id="gPago">
+        <option>Oski</option><option>Maeva</option><option>Nacho</option><option>Carme</option>
+      </select>
+    </div>
+    <div class="grow">
+      <label for="gConcepto">Concepto</label>
+      <input type="text" id="gConcepto" placeholder="Taxi, mercado, bus…">
+    </div>
+  </div>
+  <div class="row" style="margin-top:.8rem">
+    <div class="grow">
+      <label for="gImporte">Importe</label>
+      <input type="number" id="gImporte" inputmode="decimal" placeholder="50000">
+    </div>
+    <div>
+      <label for="gMoneda">Moneda</label>
+      <select id="gMoneda"><option value="COP">COP</option><option value="EUR">EUR</option></select>
+    </div>
+  </div>
+  <label style="margin-top:.8rem">Entre quiénes se reparte</label>
+  <div class="row" id="gEntre"></div>
+  <div class="row" style="margin-top:.8rem">
+    <button type="button" id="gAdd">Añadir gasto</button>
+    <button type="button" class="ghost" id="gCopy">Copiar resumen</button>
+  </div>
+  <p class="small" id="gEstado"></p>
+  <div id="gList"></div>
+  <div id="gSaldos"></div>
 </section>
 
 <section class="collapsed info-sec">
@@ -492,6 +534,173 @@
       });
     });
   }
+  // === Gastos compartidos, guardados en la pestaña «Gastos» de la hoja ===
+  var GASTOS_ACTIVO=false; // poner a true cuando el Apps Script acepte tipo:'gasto'
+  var PERSONAS=['Oski','Maeva','Nacho','Carme'];
+  var gastos=[];
+  var gEntre=document.getElementById('gEntre');
+  PERSONAS.forEach(function(n){
+    var label=document.createElement('label'); label.className='chk-persona';
+    var cb=document.createElement('input'); cb.type='checkbox'; cb.value=n; cb.checked=true;
+    label.appendChild(cb); label.appendChild(document.createTextNode(n));
+    gEntre.appendChild(label);
+  });
+  function gEstado(t){document.getElementById('gEstado').textContent=t;}
+  function enCOP(g){var r=parseFloat(rate.value)||3687;return g.moneda==='EUR'?g.importe*r:g.importe;}
+  function fmtCOP(n){return fmt(Math.round(n),0)+' COP';}
+  function fmtEURdeCOP(n){var r=parseFloat(rate.value)||3687;return '≈ '+fmt(n/r,2)+' €';}
+  function cargarGastos(){
+    var url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json&sheet=Gastos';
+    fetch(url).then(function(r){return r.text();}).then(function(t){
+      var d=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
+      var rows=(d.table&&d.table.rows)||[];
+      gastos=[];
+      rows.forEach(function(row,i){
+        var c=row.c||[];
+        var pago=c[1]?String(c[1].v||'').trim():'';
+        var concepto=c[2]?String(c[2].v||'').trim():'';
+        var importe=c[3]?Number(c[3].v):NaN;
+        if(!pago||pago==='Quién pagó'||!concepto||!(importe>0))return;
+        gastos.push({fila:i+1,fecha:c[0]?String(c[0].f||c[0].v||''):'',pago:pago,concepto:concepto,
+          importe:importe,moneda:(c[4]&&String(c[4].v||'').toUpperCase()==='EUR')?'EUR':'COP',
+          entre:(c[5]?String(c[5].v||''):'').split(',').map(function(x){return x.trim();})
+            .filter(function(x){return PERSONAS.indexOf(x)!==-1;})});
+      });
+      pintarGastos();
+    }).catch(function(){gEstado('Sin conexión con la hoja: no se pudieron cargar los gastos.');});
+  }
+  function saldos(){
+    var s={}; PERSONAS.forEach(function(n){s[n]=0;});
+    gastos.forEach(function(g){
+      if(!g.entre.length)return;
+      var total=enCOP(g), parte=total/g.entre.length;
+      if(s[g.pago]===undefined)s[g.pago]=0;
+      s[g.pago]+=total;
+      g.entre.forEach(function(n){s[n]-=parte;});
+    });
+    return s;
+  }
+  function deudas(s){
+    var deudores=[],acreedores=[];
+    Object.keys(s).forEach(function(n){
+      if(s[n]<-1)deudores.push({n:n,v:-s[n]});
+      else if(s[n]>1)acreedores.push({n:n,v:s[n]});
+    });
+    deudores.sort(function(a,b){return b.v-a.v;});
+    acreedores.sort(function(a,b){return b.v-a.v;});
+    var out=[],i=0,j=0;
+    while(i<deudores.length&&j<acreedores.length){
+      var pago=Math.min(deudores[i].v,acreedores[j].v);
+      if(pago>1)out.push({de:deudores[i].n,a:acreedores[j].n,v:pago});
+      deudores[i].v-=pago; acreedores[j].v-=pago;
+      if(deudores[i].v<=1)i++;
+      if(acreedores[j].v<=1)j++;
+    }
+    return out;
+  }
+  function resumenGastos(){
+    var s=saldos(), lineas=['🧾 Gastos compartidos — Colombia'];
+    if(!gastos.length)lineas.push('Todavía no hay gastos apuntados.');
+    gastos.forEach(function(g){
+      lineas.push('• '+g.pago+' pagó '+fmt(g.importe,g.moneda==='EUR'?2:0)+' '+g.moneda+
+        ' — '+g.concepto+' (entre '+g.entre.join(', ')+')');
+    });
+    var d=deudas(s);
+    if(d.length){
+      lineas.push('Para saldar:');
+      d.forEach(function(x){lineas.push('• '+x.de+' → '+x.a+': '+fmtCOP(x.v)+' ('+fmtEURdeCOP(x.v)+')');});
+    }else if(gastos.length){lineas.push('Todo saldado. 🎉');}
+    return lineas.join('\n');
+  }
+  function pintarGastos(){
+    var cont=document.getElementById('gList'); cont.innerHTML='';
+    if(!gastos.length){
+      cont.innerHTML='<p class="small">Todavía no hay gastos apuntados.</p>';
+    }
+    gastos.forEach(function(g){
+      var div=document.createElement('div'); div.className='gasto';
+      var main=document.createElement('div'); main.className='grow';
+      var titulo=document.createElement('div');
+      titulo.textContent=g.concepto+' — '+fmt(g.importe,g.moneda==='EUR'?2:0)+' '+g.moneda+
+        (g.moneda==='EUR'?' ('+fmtCOP(enCOP(g))+')':'');
+      var small=document.createElement('small'); small.className='small';
+      small.textContent='Pagó '+g.pago+' · entre '+g.entre.join(', ')+(g.fecha?' · '+g.fecha:'');
+      main.appendChild(titulo); main.appendChild(small);
+      var del=document.createElement('button'); del.className='del'; del.type='button'; del.textContent='borrar';
+      del.addEventListener('click',function(){
+        if(!GASTOS_ACTIVO){gEstado('Borrar gastos estará activo en cuanto se actualice el script de la hoja.');return;}
+        if(!confirm('¿Borrar «'+g.concepto+'»?'))return;
+        gEstado('Borrando…');
+        fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+          body:JSON.stringify({tipo:'gasto-borrar',fila:g.fila,pago:g.pago,concepto:g.concepto})})
+        .then(function(){gEstado('Gasto borrado.');setTimeout(cargarGastos,1500);})
+        .catch(function(){gEstado('No se pudo borrar; revisa la conexión.');});
+      });
+      div.appendChild(main); div.appendChild(del); cont.appendChild(div);
+    });
+    var s=saldos(), d=deudas(s);
+    var sal=document.getElementById('gSaldos'); sal.innerHTML='';
+    if(gastos.length){
+      var h=document.createElement('h3'); h.textContent='Saldos'; sal.appendChild(h);
+      var ul=document.createElement('ul');
+      PERSONAS.forEach(function(n){
+        var li=document.createElement('li');
+        li.textContent=n+': '+(s[n]>=0?'+':'−')+fmtCOP(Math.abs(s[n]))+' ('+fmtEURdeCOP(Math.abs(s[n]))+')'+
+          (s[n]>1?' a favor':(s[n]<-1?' debe':' saldado'));
+        ul.appendChild(li);
+      });
+      sal.appendChild(ul);
+      var h2=document.createElement('h3'); h2.textContent='Quién debe a quién'; sal.appendChild(h2);
+      if(d.length){
+        var ul2=document.createElement('ul');
+        d.forEach(function(x){
+          var li=document.createElement('li');
+          li.textContent=x.de+' → '+x.a+': '+fmtCOP(x.v)+' ('+fmtEURdeCOP(x.v)+')';
+          ul2.appendChild(li);
+        });
+        sal.appendChild(ul2);
+      }else{
+        var p=document.createElement('p'); p.className='small'; p.textContent='Todo saldado. 🎉';
+        sal.appendChild(p);
+      }
+    }
+  }
+  document.getElementById('gAdd').addEventListener('click',function(){
+    var pago=document.getElementById('gPago').value;
+    var concepto=document.getElementById('gConcepto').value.trim();
+    var importe=parseFloat(document.getElementById('gImporte').value);
+    var moneda=document.getElementById('gMoneda').value;
+    var entre=[];
+    gEntre.querySelectorAll('input[type=checkbox]').forEach(function(cb){if(cb.checked)entre.push(cb.value);});
+    if(!concepto){gEstado('Escribe el concepto.');return;}
+    if(!(importe>0)){gEstado('Escribe un importe mayor que cero.');return;}
+    if(!entre.length){gEstado('Marca al menos una persona entre quiénes se reparte.');return;}
+    if(!GASTOS_ACTIVO){gEstado('Añadir gastos estará activo en cuanto se actualice el script de la hoja.');return;}
+    gEstado('Guardando…');
+    fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({tipo:'gasto',pago:pago,concepto:concepto,importe:importe,moneda:moneda,entre:entre})})
+    .then(function(){
+      gEstado('Gasto guardado en la hoja.');
+      document.getElementById('gConcepto').value='';
+      document.getElementById('gImporte').value='';
+      setTimeout(cargarGastos,1500);
+    }).catch(function(){gEstado('No se pudo guardar; revisa la conexión.');});
+  });
+  document.getElementById('gCopy').addEventListener('click',function(){
+    var btn=this, txt=resumenGastos();
+    function ok(){btn.textContent='¡Copiado!';setTimeout(function(){btn.textContent='Copiar resumen';},2000);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(ok).catch(function(){fallback();});
+    }else{fallback();}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+      ta.select();try{document.execCommand('copy');ok();}catch(e){gEstado('No se pudo copiar.');}
+      document.body.removeChild(ta);
+    }
+  });
+  rate.addEventListener('input',function(){if(gastos.length)pintarGastos();});
+  cargarGastos();
+
   activarPlegables(document);
 })();
 </script>
