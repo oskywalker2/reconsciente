@@ -4,71 +4,107 @@
 header{position:sticky;top:0;background:#fffdf8;border-bottom:1px solid #ddd;padding:14px 16px;z-index:5}
 h1{font-size:20px;margin:0 0 6px} .sub{font-size:13px;color:#666} .bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 button{border:1px solid #bbb;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+button.on{background:#175e63;color:#fff;border-color:#175e63}
 main{max-width:680px;margin:0 auto;padding:14px}
-.card{background:#fff;border:1px solid #e2ddd2;border-radius:16px;margin:0 0 14px;overflow:hidden;touch-action:pan-y;transition:transform .25s,opacity .25s;will-change:transform}
+.card{background:#fff;border:1px solid #e2ddd2;border-radius:16px;margin:0 0 14px;overflow:hidden;touch-action:pan-y;transition:transform .25s,opacity .25s;will-change:transform;position:relative}
 .card img{width:100%;height:200px;object-fit:cover;display:block;background:#eee}
 .ph{height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f4b4e,#c98a3d);color:#fff;font-size:34px;font-weight:700;letter-spacing:1px}
 .body{padding:14px 16px} .meta{font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.04em}
 h2{font-size:17px;margin:6px 0} p{font-size:14.5px;line-height:1.45;margin:6px 0} a{color:#175e63;word-break:break-all;font-size:13px}
 .tag{display:inline-block;background:#fde8e8;color:#8b1e1e;border-radius:999px;padding:2px 9px;font-size:12px;margin-left:6px}
 .tag.h{background:#fff3d6;color:#7a5a00}
-.card{position:relative}
 .lbl{position:absolute;top:14px;z-index:2;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;opacity:0;pointer-events:none}
 .lbl-val{left:14px;background:#175e63} .lbl-del{right:14px;background:#b3261e}
 .hint{font-size:12.5px;color:#888;text-align:center;margin:4px 0 14px} .done{text-align:center;padding:40px 16px;color:#555}
+h3.proy{font-size:16px;margin:22px 0 10px;color:#2f4b4e} h3.proy:first-child{margin-top:4px}
+.gcard{background:#fff;border:1px solid #e2ddd2;border-radius:14px;margin:0 0 10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.gcard img,.gph{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 56px;background:#eee}
+.gph{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f4b4e,#c98a3d);color:#fff;font-weight:700}
+.gcard h2{font-size:15.5px;margin:0 0 3px} .gcard p{font-size:13.5px;margin:0 0 4px;color:#444}
 </style></head><body>
 <header><h1>Información pública sobre Oskar Valles</h1><div class="sub">Revisa cada bloque. Lo que borres queda borrado de la página.</div>
-<div class="bar"><strong id="count"></strong><button id="undo">Deshacer última acción</button></div></header>
+<div class="bar"><button id="tab-revisar" class="on">Revisar</button><button id="tab-guardadas">Guardadas</button><strong id="count"></strong><button id="undo">Deshacer última acción</button></div></header>
 <main><div class="hint" id="hint" style="display:none">Desliza → válida · ← borrar</div><div id="list"></div></main>
 <script>
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwbkJJIGyVKIQFxzGQUV3nZpORPxZo3IgpAxPm1e2iaRV61p_UVrNfzsKO5L5uQhBNaXQ/exec';
 const CODIGO=new URLSearchParams(location.search).get('id')||'';
 const PUEDE=CODIGO==='OSK';
-if(PUEDE)document.getElementById('hint').style.display='';
-let bloques=[],counts={pendiente:0,valida:0,borrada:0,total:0},historial=[];
+let bloques=[],counts={pendiente:0,valida:0,borrada:0,total:0},historial=[],vista='revisar';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function proyecto(b){
+  if(b.proyecto)return b.proyecto;
+  const t=(b.titulo+' '+b.resumen+' '+b.dominio+' '+b.tipo).toLowerCase();
+  if(b.marca==='homonimo'||t.includes('homónimo'))return 'Posibles homónimos';
+  if(t.includes('reconsciente')||t.includes('laboratorio del placer'))return 'Reconsciente';
+  if(t.includes('big trip')||t.includes('bigtrip'))return 'Big Trip';
+  if(b.tipo==='reseña')return 'Reseñas';
+  if(t.includes('linkedin')||t.includes('github')||t.includes('creativemornings')||t.includes('x-ray'))return 'Perfil profesional';
+  if(t.includes('dear hong kong')||t.includes('dearhongkong'))return 'Dear Hong Kong';
+  return 'Otros';
+}
 async function cargar(){
   const r=await fetch(SCRIPT_URL);
   const j=await r.json();
   bloques=j.bloques||[];counts=j.counts||counts;render();
 }
+function tarjeta(b){
+  const c=document.createElement('article');c.className='card';c.dataset.id=b.id;
+  const foto=b.foto?`<img src="${esc(b.foto)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph>OV</div>'">`:'<div class="ph">OV</div>';
+  const tag=b.marca==='sensible'?'<span class="tag">expone datos sensibles</span>':b.marca==='homonimo'?'<span class="tag h">posible homónimo</span>':'';
+  const etiquetas=PUEDE?'<span class="lbl lbl-val">Válida ✓</span><span class="lbl lbl-del">Borrar ✕</span>':'';
+  c.innerHTML=etiquetas+foto+`<div class="body"><div class="meta">${esc(proyecto(b))} · ${esc(b.tipo)} · ${esc(b.dominio)}${b.fecha?' · '+esc(b.fecha):''}${tag}</div><h2>${esc(b.titulo)}</h2><p>${esc(b.resumen)}</p><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url)}</a></div>`;
+  if(PUEDE){
+    const lv=c.querySelector('.lbl-val'),ld=c.querySelector('.lbl-del');
+    let x0=null,y0=null,dx=0;
+    const soltar=()=>{c.style.transform='';c.style.opacity='';lv.style.opacity=0;ld.style.opacity=0;x0=null;};
+    c.addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;x0=e.clientX;y0=e.clientY;dx=0;c.setPointerCapture(e.pointerId);});
+    c.addEventListener('pointermove',e=>{
+      if(x0===null)return;
+      dx=e.clientX-x0;
+      if(Math.abs(e.clientY-y0)>Math.abs(dx)+24){soltar();return;}
+      c.style.transform=`translateX(${dx}px)`;
+      c.style.opacity=Math.max(.35,1-Math.abs(dx)/320);
+      lv.style.opacity=dx>0?Math.min(1,dx/90):0;
+      ld.style.opacity=dx<0?Math.min(1,-dx/90):0;
+    });
+    c.addEventListener('pointerup',()=>{
+      if(x0===null)return;
+      if(dx>90)marcar(c,b,'valida');
+      else if(dx<-90)marcar(c,b,'borrada');
+      else soltar();
+      x0=null;
+    });
+    c.addEventListener('pointercancel',soltar);
+  }
+  return c;
+}
 function render(){
-  const pend=bloques.filter(b=>b.estado==='pendiente');
   document.getElementById('count').textContent=counts.pendiente+' pendientes · '+counts.valida+' válidas · '+counts.borrada+' borradas de '+counts.total;
   document.getElementById('undo').style.display=PUEDE&&historial.length?'':'none';
+  document.getElementById('tab-revisar').className=vista==='revisar'?'on':'';
+  document.getElementById('tab-guardadas').className=vista==='guardadas'?'on':'';
+  document.getElementById('hint').style.display=PUEDE&&vista==='revisar'?'':'none';
   const list=document.getElementById('list');list.innerHTML='';
-  if(!pend.length){list.innerHTML='<div class="done">Revisión terminada.</div>';return;}
-  pend.forEach(b=>{
-    const c=document.createElement('article');c.className='card';c.dataset.id=b.id;
-    const foto=b.foto?`<img src="${esc(b.foto)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph>OV</div>'">`:'<div class="ph">OV</div>';
-    const tag=b.marca==='sensible'?'<span class="tag">expone datos sensibles</span>':b.marca==='homonimo'?'<span class="tag h">posible homónimo</span>':'';
-    const etiquetas=PUEDE?'<span class="lbl lbl-val">Válida ✓</span><span class="lbl lbl-del">Borrar ✕</span>':'';
-    c.innerHTML=etiquetas+foto+`<div class="body"><div class="meta">${esc(b.tipo)} · ${esc(b.dominio)}${b.fecha?' · '+esc(b.fecha):''}${tag}</div><h2>${esc(b.titulo)}</h2><p>${esc(b.resumen)}</p><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url)}</a></div>`;
-    if(PUEDE){
-      const lv=c.querySelector('.lbl-val'),ld=c.querySelector('.lbl-del');
-      let x0=null,y0=null,dx=0;
-      const soltar=()=>{c.style.transform='';c.style.opacity='';lv.style.opacity=0;ld.style.opacity=0;x0=null;};
-      c.addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;x0=e.clientX;y0=e.clientY;dx=0;c.setPointerCapture(e.pointerId);});
-      c.addEventListener('pointermove',e=>{
-        if(x0===null)return;
-        dx=e.clientX-x0;
-        if(Math.abs(e.clientY-y0)>Math.abs(dx)+24){soltar();return;}
-        c.style.transform=`translateX(${dx}px)`;
-        c.style.opacity=Math.max(.35,1-Math.abs(dx)/320);
-        lv.style.opacity=dx>0?Math.min(1,dx/90):0;
-        ld.style.opacity=dx<0?Math.min(1,-dx/90):0;
+  if(vista==='guardadas'){
+    const guardadas=bloques.filter(b=>b.estado==='valida');
+    if(!guardadas.length){list.innerHTML='<div class="done">Todavía no hay webs guardadas. Valida bloques deslizando a la derecha.</div>';return;}
+    const grupos={};
+    guardadas.forEach(b=>{(grupos[proyecto(b)]=grupos[proyecto(b)]||[]).push(b);});
+    Object.keys(grupos).sort().forEach(nombre=>{
+      const h=document.createElement('h3');h.className='proy';
+      h.textContent=nombre+' ('+grupos[nombre].length+')';list.appendChild(h);
+      grupos[nombre].forEach(b=>{
+        const c=document.createElement('article');c.className='gcard';
+        const foto=b.foto?`<img src="${esc(b.foto)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=gph>OV</div>'">`:'<div class="gph">OV</div>';
+        c.innerHTML=foto+`<div><h2>${esc(b.titulo)}</h2><p>${esc(b.resumen)}</p><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url)}</a></div>`;
+        list.appendChild(c);
       });
-      c.addEventListener('pointerup',()=>{
-        if(x0===null)return;
-        if(dx>90)marcar(c,b,'valida');
-        else if(dx<-90)marcar(c,b,'borrada');
-        else soltar();
-        x0=null;
-      });
-      c.addEventListener('pointercancel',soltar);
-    }
-    list.appendChild(c);
-  });
+    });
+    return;
+  }
+  const pend=bloques.filter(b=>b.estado==='pendiente');
+  if(!pend.length){list.innerHTML='<div class="done">Revisión terminada. Mira las guardadas en la pestaña Guardadas.</div>';return;}
+  pend.forEach(b=>list.appendChild(tarjeta(b)));
 }
 async function enviar(id,estado){
   await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
@@ -82,6 +118,8 @@ async function marcar(c,b,estado){
   try{await enviar(b.id,estado);setTimeout(()=>cargar().catch(()=>{}),1200);}
   catch(e){alert('No se pudo guardar; revisa la conexión y recarga.');}
 }
+document.getElementById('tab-revisar').onclick=()=>{vista='revisar';render();};
+document.getElementById('tab-guardadas').onclick=()=>{vista='guardadas';render();};
 document.getElementById('undo').onclick=async()=>{
   const h=historial.pop();if(!h)return;
   await enviar(h.id,h.antes);
