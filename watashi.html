@@ -23,13 +23,13 @@ h3.proy{font-size:16px;margin:22px 0 10px;color:#2f4b4e} h3.proy:first-child{mar
 .gcard h2{font-size:15.5px;margin:0 0 3px} .gcard p{font-size:13.5px;margin:0 0 4px;color:#444}
 </style></head><body>
 <header><h1>Información pública sobre Oskar Valles</h1><div class="sub">Revisa cada bloque. Lo que borres queda borrado de la página.</div>
-<div class="bar"><button id="tab-revisar" class="on">Revisar</button><button id="tab-guardadas">Guardadas</button><strong id="count"></strong><button id="undo">Deshacer última acción</button></div></header>
+<div class="bar"><button id="tab-guardadas" class="on">Guardadas</button><button id="tab-revisar">Revisar</button><strong id="count"></strong><button id="undo">Deshacer última acción</button></div></header>
 <main><div class="hint" id="hint" style="display:none">Desliza → válida · ← borrar</div><div id="list"></div></main>
 <script>
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwbkJJIGyVKIQFxzGQUV3nZpORPxZo3IgpAxPm1e2iaRV61p_UVrNfzsKO5L5uQhBNaXQ/exec';
 const CODIGO=new URLSearchParams(location.search).get('id')||'';
 const PUEDE=CODIGO==='OSK';
-let bloques=[],counts={pendiente:0,valida:0,borrada:0,total:0},historial=[],vista='revisar';
+let bloques=[],counts={pendiente:0,valida:0,borrada:0,total:0},historial=[],vista='guardadas';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function proyecto(b){
   if(b.proyecto)return b.proyecto;
@@ -84,14 +84,26 @@ function render(){
   document.getElementById('undo').style.display=PUEDE&&historial.length?'':'none';
   document.getElementById('tab-revisar').className=vista==='revisar'?'on':'';
   document.getElementById('tab-guardadas').className=vista==='guardadas'?'on':'';
-  document.getElementById('hint').style.display=PUEDE&&vista==='revisar'?'':'none';
+  document.getElementById('hint').style.display=PUEDE?'':'none';
   const list=document.getElementById('list');list.innerHTML='';
   if(vista==='guardadas'){
+    const pendientes=bloques.filter(b=>b.estado==='pendiente');
     const guardadas=bloques.filter(b=>b.estado==='valida');
-    if(!guardadas.length){list.innerHTML='<div class="done">Todavía no hay webs guardadas. Valida bloques deslizando a la derecha.</div>';return;}
+    if(!pendientes.length&&!guardadas.length){list.innerHTML='<div class="done">Todavía no hay webs guardadas.</div>';return;}
+    const hp=document.createElement('h3');hp.className='proy';
+    hp.textContent='Pendientes ('+pendientes.length+')';list.appendChild(hp);
+    if(!pendientes.length){const d=document.createElement('div');d.className='done';d.textContent='No queda nada pendiente de revisar.';list.appendChild(d);}
+    pendientes.forEach(b=>list.appendChild(tarjeta(b)));
     const grupos={};
     guardadas.forEach(b=>{(grupos[proyecto(b)]=grupos[proyecto(b)]||[]).push(b);});
-    Object.keys(grupos).sort().forEach(nombre=>{
+    const orden=['Dear Hong Kong','Reconsciente','Big Trip','Perfil profesional','Reseñas','Posibles homónimos','Supernómadas','Otros'];
+    Object.keys(grupos).sort((a,b)=>{
+      const ia=orden.indexOf(a),ib=orden.indexOf(b);
+      if(ia>=0&&ib>=0)return ia-ib;
+      if(ia>=0)return -1;
+      if(ib>=0)return 1;
+      return a.localeCompare(b,'es');
+    }).forEach(nombre=>{
       const h=document.createElement('h3');h.className='proy';
       h.textContent=nombre+' ('+grupos[nombre].length+')';list.appendChild(h);
       grupos[nombre].forEach(b=>{
