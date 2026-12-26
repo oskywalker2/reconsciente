@@ -27,7 +27,7 @@
   section.collapsed>*:not(h2){display:none}
   h3{margin:1rem 0 .4rem;font-size:1.05rem;color:var(--accent)}
   ul{margin:.4rem 0 .8rem;padding-left:1.3rem}
-  li{margin:.3rem 0}
+  li{margin:.3rem 0;overflow-wrap:break-word}
   .small{font-size:.88rem;color:var(--muted)}
   .conv{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:end}
   @media(max-width:560px){.conv{grid-template-columns:1fr}}
@@ -61,6 +61,7 @@
   .gasto .del{background:none;color:#b03a2e;padding:.2rem .4rem;font-size:.8rem}
   .chk-persona{display:flex;gap:.4rem;align-items:center;font-family:sans-serif;font-size:.95rem;color:var(--ink);cursor:pointer}
   .chk-persona input{width:1.25rem;height:1.25rem}
+  .nuevo{margin-left:auto;flex:none;background:var(--accent);color:#fff;font-family:sans-serif;font-size:.72rem;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:.18rem .6rem}
 </style>
 </head>
 <body>
@@ -381,6 +382,50 @@
 
   function save(k,v){try{localStorage.setItem('colombia-grupo-'+k,v);}catch(e){}}
   function load(k){try{return localStorage.getItem('colombia-grupo-'+k);}catch(e){return null;}}
+
+  // === Indicador «Nuevo» por sección ===
+  // Para marcar una sección como nueva basta poner la fecha (AAAA-MM-DD) en la
+  // columna «Novedad» de cualquier fila de esa sección en la hoja; manda la
+  // fecha más reciente. Este mapa es la copia sin conexión: al añadir contenido
+  // nuevo, actualiza aquí la fecha de la sección. Quien despliega la sección
+  // deja de ver la pastilla (se guarda en su navegador); si la fecha cambia a
+  // una posterior, la pastilla vuelve a aparecer.
+  var NOVEDADES={
+    '📅 Plan de días':'2026-12-26',
+    '🏙️ Medellín':'2026-12-26',
+    '🌿 Santa Elena (Medellín)':'2026-12-26',
+    '🧭 Cómo llegar a Putumayo: rutas y paradas':'2026-12-26'
+  };
+  function tituloSeccion(h){
+    var t='';
+    h.childNodes.forEach(function(n){if(n.nodeType===3)t+=n.textContent;});
+    return t.trim();
+  }
+  function fechaNovedad(v){
+    if(!v)return '';
+    var m=String(v).match(/(\d{4})-(\d{2})-(\d{2})/);
+    if(m)return m[1]+'-'+m[2]+'-'+m[3];
+    m=String(v).match(/Date\((\d+),(\d+),(\d+)\)/);
+    if(m)return m[1]+'-'+('0'+(+m[2]+1)).slice(-2)+'-'+('0'+m[3]).slice(-2);
+    return '';
+  }
+  function marcarNovedad(sec,h,fecha){
+    fecha=fechaNovedad(fecha);
+    if(!fecha)return;
+    var key='nuevo-visto-'+tituloSeccion(h)+'-'+fecha;
+    if(load(key)==='1')return;
+    var badge=document.createElement('span');
+    badge.className='nuevo'; badge.textContent='Nuevo';
+    h.appendChild(badge);
+    sec.dataset.nuevoKey=key;
+  }
+  function novedadVista(sec){
+    if(!sec.dataset.nuevoKey)return;
+    save(sec.dataset.nuevoKey,'1');
+    delete sec.dataset.nuevoKey;
+    var badge=sec.querySelector('h2 .nuevo');
+    if(badge)badge.remove();
+  }
   var savedRate=load('rate'); if(savedRate){rate.value=savedRate;}
 
   document.querySelectorAll('[contenteditable=true]').forEach(function(el){
@@ -445,13 +490,15 @@
     fetch(url).then(function(r){return r.text();}).then(function(t){
       var d=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
       var rows=(d.table&&d.table.rows)||[];
-      var grupos=[],mapa={};
+      var grupos=[],mapa={},novedades={};
       rows.forEach(function(r){
         if(!r.c||!r.c[0]||!r.c[1])return;
         var sec=String(r.c[0].v||'').trim(), txt=String(r.c[1].v||'').trim();
         if(!sec||!txt||sec==='Sección')return;
         if(!mapa[sec]){mapa[sec]=[];grupos.push(sec);}
         mapa[sec].push(txt);
+        var fecha=fechaNovedad(r.c[2]&&(r.c[2].f||r.c[2].v));
+        if(fecha&&(!novedades[sec]||fecha>novedades[sec]))novedades[sec]=fecha;
       });
       if(!grupos.length)return;
       var cont=document.getElementById('infoHoja'); cont.innerHTML='';
@@ -468,6 +515,7 @@
             }else{li.appendChild(document.createTextNode(parte));}
           });
           ul.appendChild(li);});
+        marcarNovedad(section,h,novedades[sec]||NOVEDADES[sec]);
         section.appendChild(h); section.appendChild(ul); cont.appendChild(section);
       });
       document.querySelectorAll('.info-sec').forEach(function(el){el.remove();});
@@ -568,12 +616,13 @@
     (scope||document).querySelectorAll('section').forEach(function(sec,i){
       var h=sec.querySelector('h2'); if(!h||h.dataset.plegable){return;}
       h.dataset.plegable='1';
-      var key='collapsed-'+(sec.id||h.textContent.trim());
+      var key='collapsed-'+(sec.id||tituloSeccion(h));
       if(load(key)==='0'){sec.classList.remove('collapsed');}else{sec.classList.add('collapsed');}
       h.title='Toca para plegar o desplegar';
       h.addEventListener('click',function(){
         sec.classList.toggle('collapsed');
         save(key,sec.classList.contains('collapsed')?'1':'0');
+        if(!sec.classList.contains('collapsed'))novedadVista(sec);
       });
     });
   }
@@ -742,6 +791,10 @@
   rate.addEventListener('input',function(){if(gastos.length)pintarGastos();});
   cargarGastos();
 
+  document.querySelectorAll('section').forEach(function(sec){
+    var h=sec.querySelector('h2');
+    if(h)marcarNovedad(sec,h,NOVEDADES[tituloSeccion(h)]);
+  });
   activarPlegables(document);
 })();
 </script>
