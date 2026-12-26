@@ -16,14 +16,16 @@ h2{font-size:17px;margin:6px 0} p{font-size:14.5px;line-height:1.45;margin:6px 0
 .lbl{position:absolute;top:14px;z-index:2;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;opacity:0;pointer-events:none}
 .lbl-val{left:14px;background:#175e63} .lbl-del{right:14px;background:#b3261e}
 .hint{font-size:12.5px;color:#888;text-align:center;margin:4px 0 14px} .done{text-align:center;padding:40px 16px;color:#555}
-h3.proy{font-size:16px;margin:22px 0 10px;color:#2f4b4e} h3.proy:first-child{margin-top:4px}
+button.proy{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;background:transparent;border-radius:0;padding:12px 2px 8px;font-size:16px;font-weight:700;margin:10px 0 4px;color:#2f4b4e}
+button.proy:first-child{margin-top:0} button.proy .chev{transition:transform .2s;color:#999;font-size:14px;flex:0 0 auto;margin-left:10px}
+button.proy[aria-expanded="true"] .chev{transform:rotate(90deg)} .sec[hidden]{display:none}
 .gcard{background:#fff;border:1px solid #e2ddd2;border-radius:14px;margin:0 0 10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
 .gcard img,.gph{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 56px;background:#eee}
 .gph{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f4b4e,#c98a3d);color:#fff;font-weight:700}
 .gcard h2{font-size:15.5px;margin:0 0 3px} .gcard p{font-size:13.5px;margin:0 0 4px;color:#444}
 </style></head><body>
-<header><h1>Información pública sobre Oskar Valles</h1><div class="sub">Revisa cada bloque. Lo que borres queda borrado de la página.</div>
-<div class="bar"><button id="tab-guardadas" class="on">Guardadas</button><button id="tab-revisar">Revisar</button><strong id="count"></strong><button id="undo">Deshacer última acción</button></div></header>
+<header><h1>Información pública sobre Oskar Valles</h1><div class="sub" id="sub">Revisa cada bloque. Lo que borres queda borrado de la página.</div>
+<div class="bar"><button id="tab-guardadas" class="on" style="display:none">Guardadas</button><button id="tab-revisar" style="display:none">Revisar</button><strong id="count"></strong><button id="undo">Deshacer última acción</button></div></header>
 <main><div class="hint" id="hint" style="display:none">Desliza → válida · ← borrar</div><div id="list"></div></main>
 <script>
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwbkJJIGyVKIQFxzGQUV3nZpORPxZo3IgpAxPm1e2iaRV61p_UVrNfzsKO5L5uQhBNaXQ/exec';
@@ -79,21 +81,35 @@ function tarjeta(b){
   }
   return c;
 }
+function seccion(list,nombre,n,abierta,persistir){
+  const h=document.createElement('button');h.className='proy';h.type='button';
+  h.innerHTML='<span>'+esc(nombre)+' ('+n+')</span><span class="chev">▸</span>';
+  const body=document.createElement('div');body.className='sec';
+  let open=abierta;
+  if(persistir){try{const v=localStorage.getItem('watashi-sec-'+nombre);if(v!==null)open=v==='abierta';}catch(e){}}
+  const apply=()=>{h.setAttribute('aria-expanded',open?'true':'false');body.hidden=!open;};
+  h.onclick=()=>{open=!open;apply();if(persistir){try{localStorage.setItem('watashi-sec-'+nombre,open?'abierta':'cerrada');}catch(e){}}};
+  apply();list.appendChild(h);list.appendChild(body);return body;
+}
 function render(){
   document.getElementById('count').textContent=counts.pendiente+' pendientes · '+counts.valida+' válidas · '+counts.borrada+' borradas de '+counts.total;
   document.getElementById('undo').style.display=PUEDE&&historial.length?'':'none';
+  const pendN=bloques.filter(b=>b.estado==='pendiente').length;
+  if(!pendN&&vista==='revisar')vista='guardadas';
   document.getElementById('tab-revisar').className=vista==='revisar'?'on':'';
   document.getElementById('tab-guardadas').className=vista==='guardadas'?'on':'';
-  document.getElementById('hint').style.display=PUEDE?'':'none';
+  document.getElementById('tab-revisar').style.display=pendN?'':'none';
+  document.getElementById('tab-guardadas').style.display=pendN?'':'none';
+  document.getElementById('hint').style.display=PUEDE&&pendN?'':'none';
+  document.getElementById('sub').textContent=pendN?'Revisa cada bloque. Lo que borres queda borrado de la página.':'Webs guardadas, agrupadas por proyecto.';
   const list=document.getElementById('list');list.innerHTML='';
   if(vista==='guardadas'){
     const pendientes=bloques.filter(b=>b.estado==='pendiente');
     const guardadas=bloques.filter(b=>b.estado==='valida');
     if(!pendientes.length&&!guardadas.length){list.innerHTML='<div class="done">Todavía no hay webs guardadas.</div>';return;}
-    const hp=document.createElement('h3');hp.className='proy';
-    hp.textContent='Pendientes ('+pendientes.length+')';list.appendChild(hp);
-    if(!pendientes.length){const d=document.createElement('div');d.className='done';d.textContent='No queda nada pendiente de revisar.';list.appendChild(d);}
-    pendientes.forEach(b=>list.appendChild(tarjeta(b)));
+    const bp=seccion(list,'Pendientes',pendientes.length,pendientes.length>0,false);
+    if(!pendientes.length){const d=document.createElement('div');d.className='done';d.textContent='No queda nada pendiente de revisar.';bp.appendChild(d);}
+    pendientes.forEach(b=>bp.appendChild(tarjeta(b)));
     const grupos={};
     guardadas.forEach(b=>{(grupos[proyecto(b)]=grupos[proyecto(b)]||[]).push(b);});
     const orden=['Dear Hong Kong','Reconsciente','Big Trip','Perfil profesional','Reseñas','Posibles homónimos','Supernómadas','Otros'];
@@ -104,13 +120,12 @@ function render(){
       if(ib>=0)return 1;
       return a.localeCompare(b,'es');
     }).forEach(nombre=>{
-      const h=document.createElement('h3');h.className='proy';
-      h.textContent=nombre+' ('+grupos[nombre].length+')';list.appendChild(h);
+      const bg=seccion(list,nombre,grupos[nombre].length,false,true);
       grupos[nombre].forEach(b=>{
         const c=document.createElement('article');c.className='gcard';
         const foto=b.foto?`<img src="${esc(b.foto)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=gph>OV</div>'">`:'<div class="gph">OV</div>';
         c.innerHTML=foto+`<div><h2>${esc(b.titulo)}</h2><p>${esc(b.resumen)}</p><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url)}</a></div>`;
-        list.appendChild(c);
+        bg.appendChild(c);
       });
     });
     return;
