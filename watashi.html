@@ -1,0 +1,74 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watashi — inventario público</title><meta name="robots" content="noindex,nofollow"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f1ea;color:#1d1a16}
+header{position:sticky;top:0;background:#fffdf8;border-bottom:1px solid #ddd;padding:14px 16px;z-index:5}
+h1{font-size:20px;margin:0 0 6px} .sub{font-size:13px;color:#666} .bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+button{border:1px solid #bbb;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+main{max-width:680px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #e2ddd2;border-radius:16px;margin:0 0 14px;overflow:hidden;touch-action:pan-y;transition:transform .25s,opacity .25s;will-change:transform}
+.card img{width:100%;height:200px;object-fit:cover;display:block;background:#eee}
+.ph{height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f4b4e,#c98a3d);color:#fff;font-size:34px;font-weight:700;letter-spacing:1px}
+.body{padding:14px 16px} .meta{font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.04em}
+h2{font-size:17px;margin:6px 0} p{font-size:14.5px;line-height:1.45;margin:6px 0} a{color:#175e63;word-break:break-all;font-size:13px}
+.tag{display:inline-block;background:#fde8e8;color:#8b1e1e;border-radius:999px;padding:2px 9px;font-size:12px;margin-left:6px}
+.tag.h{background:#fff3d6;color:#7a5a00} .actions{display:flex;gap:10px;padding:0 16px 16px}
+.ok{flex:1;background:#175e63;color:#fff;border-color:#175e63} .del{flex:1;background:#fff;color:#b3261e;border-color:#e3b3b0}
+.hint{font-size:12.5px;color:#888;text-align:center;margin:4px 0 14px} .done{text-align:center;padding:40px 16px;color:#555}
+</style></head><body>
+<header><h1>Información pública sobre Oskar Valles</h1><div class="sub">Revisa cada bloque. Desliza a la izquierda para borrar lo que no es válido. Lo que borres queda borrado de la página.</div>
+<div class="bar"><strong id="count"></strong><button id="undo">Deshacer último borrado</button></div></header>
+<main><div class="hint">← swipe izquierda = borrar · botón Válida = conservar y marcar revisada</div><div id="list"></div></main>
+<script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwbkJJIGyVKIQFxzGQUV3nZpORPxZo3IgpAxPm1e2iaRV61p_UVrNfzsKO5L5uQhBNaXQ/exec';
+const CODIGO=new URLSearchParams(location.search).get('id')||'';
+const PUEDE=CODIGO==='OSK';
+let bloques=[],counts={pendiente:0,valida:0,borrada:0,total:0},historial=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+async function cargar(){
+  const r=await fetch(SCRIPT_URL);
+  const j=await r.json();
+  bloques=j.bloques||[];counts=j.counts||counts;render();
+}
+function render(){
+  const pend=bloques.filter(b=>b.estado==='pendiente');
+  document.getElementById('count').textContent=counts.pendiente+' pendientes · '+counts.valida+' válidas · '+counts.borrada+' borradas de '+counts.total;
+  document.getElementById('undo').style.display=PUEDE&&historial.length?'':'none';
+  const list=document.getElementById('list');list.innerHTML='';
+  if(!pend.length){list.innerHTML='<div class="done">Revisión terminada.</div>';return;}
+  pend.forEach(b=>{
+    const c=document.createElement('article');c.className='card';c.dataset.id=b.id;
+    const foto=b.foto?`<img src="${esc(b.foto)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph>OV</div>'">`:'<div class="ph">OV</div>';
+    const tag=b.marca==='sensible'?'<span class="tag">expone datos sensibles</span>':b.marca==='homonimo'?'<span class="tag h">posible homónimo</span>':'';
+    const acciones=PUEDE?'<div class="actions"><button class="ok">Válida</button><button class="del">Borrar</button></div>':'';
+    c.innerHTML=foto+`<div class="body"><div class="meta">${esc(b.tipo)} · ${esc(b.dominio)}${b.fecha?' · '+esc(b.fecha):''}${tag}</div><h2>${esc(b.titulo)}</h2><p>${esc(b.resumen)}</p><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url)}</a></div>`+acciones;
+    if(PUEDE){
+      c.querySelector('.ok').onclick=()=>marcar(c,b,'valida');
+      c.querySelector('.del').onclick=()=>marcar(c,b,'borrada');
+      let x0=null,dx=0;
+      c.addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);});
+      c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if(dx<0){c.style.transform=`translateX(${dx}px)`;c.style.opacity=Math.max(.25,1+dx/260);}});
+      c.addEventListener('pointerup',()=>{if(x0===null)return;if(dx<-90)marcar(c,b,'borrada');else{c.style.transform='';c.style.opacity='';}x0=null;});
+      c.addEventListener('pointercancel',()=>{c.style.transform='';c.style.opacity='';x0=null;});
+    }
+    list.appendChild(c);
+  });
+}
+async function enviar(id,estado){
+  await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify({id:id,estado:estado,codigo:CODIGO})});
+}
+async function marcar(c,b,estado){
+  c.style.transform=estado==='borrada'?'translateX(-110%)':'';c.style.opacity='0';
+  historial.push({id:b.id,antes:b.estado});
+  b.estado=estado;counts.pendiente--;counts[estado]++;
+  setTimeout(render,220);
+  try{await enviar(b.id,estado);setTimeout(()=>cargar().catch(()=>{}),1200);}
+  catch(e){alert('No se pudo guardar; revisa la conexión y recarga.');}
+}
+document.getElementById('undo').onclick=async()=>{
+  const h=historial.pop();if(!h)return;
+  await enviar(h.id,h.antes);
+  setTimeout(()=>cargar().catch(()=>{}),800);
+};
+cargar().catch(()=>{document.getElementById('list').innerHTML='<div class="done">No se pudo cargar el inventario. Recarga la página.</div>';});
+</script></body></html>
