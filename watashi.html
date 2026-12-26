@@ -34,6 +34,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 function proyecto(b){
   if(b.proyecto)return b.proyecto;
   const t=(b.titulo+' '+b.resumen+' '+b.dominio+' '+b.tipo).toLowerCase();
+  if(t.includes('supernómadas')||t.includes('supernomadas'))return 'Supernómadas';
   if(b.marca==='homonimo'||t.includes('homónimo'))return 'Posibles homónimos';
   if(t.includes('reconsciente')||t.includes('laboratorio del placer'))return 'Reconsciente';
   if(t.includes('big trip')||t.includes('bigtrip'))return 'Big Trip';
