@@ -247,6 +247,50 @@
         }
         .cost strong { color: var(--gold); font-weight: normal; }
 
+        .doors{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:0 0 2rem}
+        @media(max-width:640px){.doors{grid-template-columns:1fr}}
+        .door{background:var(--card);border:1px solid #4b5563;border-radius:20px;padding:1.1rem;text-decoration:none;color:var(--ink)}
+        .door:hover{border-color:var(--gold)}
+        .door b{display:block;color:#fff;font-size:1.05rem;margin-bottom:.4rem}
+        .door span{font-family:sans-serif;font-size:.88rem;line-height:1.55;color:var(--muted)}
+        .timeline{list-style:none;padding:0!important}
+        .timeline li{border-left:2px solid var(--gold);padding:.2rem 0 .9rem 1rem;position:relative}
+        .timeline b{color:#fff}
+        .say{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:1rem 0}
+        @media(max-width:640px){.say{grid-template-columns:1fr}}
+        .say div{border-radius:14px;padding:.9rem 1rem;font-family:sans-serif;font-size:.92rem;line-height:1.6}
+        .say .yes{background:rgba(72,52,212,.14);border:1px solid rgba(72,52,212,.5)}
+        .say .no{background:rgba(251,197,49,.06);border:1px solid rgba(251,197,49,.35)}
+        .say h4{margin:0 0 .4rem;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+        table{width:100%;border-collapse:collapse;font-family:sans-serif;font-size:.9rem;line-height:1.55;color:#c7cfd8;margin:.8rem 0}
+        th,td{text-align:left;padding:.55rem .5rem;border-top:1px solid #4b5563;vertical-align:top}
+        th{color:var(--gold);font-weight:normal;letter-spacing:1px;text-transform:uppercase;font-size:.72rem}
+        .template{background:#1b2027;border:1px dashed #4b5563;border-radius:14px;padding:1rem;margin:1rem 0;font-family:sans-serif;font-size:.92rem;line-height:1.65;color:#c7cfd8;white-space:pre-line}
+        .btn{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:.45rem 1rem;font-family:sans-serif;font-size:.85rem;cursor:pointer;margin:.2rem .3rem .6rem 0}
+        .btn:hover{background:var(--gold);color:#121212}
+        .quote{font-size:1.25rem;line-height:1.55;color:#fff;text-align:center;margin:2rem 1rem;font-style:italic}
+        /* Ilustración de cabecera */
+        .hero-illu{margin:0 auto .25rem;max-width:680px;border-radius:24px;overflow:hidden;border:1px solid rgba(251,197,49,.28);box-shadow:0 20px 50px rgba(0,0,0,.55);line-height:0}
+        .hero-illu svg{width:100%;height:auto;display:block}
+        @media print{.hero-illu{box-shadow:none}}
+        @media print{body{background:#fff;color:#111}.chapter,.checklist,.resources,.door{box-shadow:none;border:1px solid #ccc;background:#fff}.chapter p,.chapter li,.block-note{color:#222}details{display:block}details>*{display:block}.btn{display:none}}
+
+        /* Dibujos sketch */
+        .sketch{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+        .door .sketch{width:44px;height:36px;color:var(--gold);opacity:.9;margin-bottom:.55rem}
+        .divider{display:flex;align-items:center;gap:1rem;margin:0 auto 2.2rem;max-width:420px;color:rgba(251,197,49,.55)}
+        .divider::before,.divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(251,197,49,.45),transparent)}
+        .divider svg{width:74px;height:28px;flex:0 0 auto}
+        .block-head{display:flex;gap:1.1rem;align-items:flex-start}
+        .block-head .sketch{width:64px;height:52px;flex:0 0 auto;margin-top:.1rem;opacity:.92}
+        .block-one .block-head .sketch{color:#c9b8ff}
+        .block-two .block-head .sketch{color:var(--gold)}
+        .res-head{display:flex;gap:1rem;align-items:center}
+        .res-head .sketch{width:52px;height:42px;color:var(--gold);flex:0 0 auto;opacity:.9}
+        .chapter summary .sketch{width:34px;height:28px;color:var(--gold);opacity:.75;vertical-align:-6px;margin-right:.55rem}
+        .quote-mark{display:block;width:54px;height:24px;margin:0 auto .4rem;color:rgba(251,197,49,.65)}
+        .footer-sprig{width:88px;height:34px;color:rgba(251,197,49,.55);margin:0 auto .6rem;display:block}
+        @media(max-width:640px){.block-head .sketch{width:48px;height:40px}}
         /* Recursos */
         .resources {
             background: var(--card);
@@ -305,9 +349,136 @@
     <p class="eyebrow"><a href="index.html">Reconsciente</a></p>
     <h1>Misión <em>Cumplida</em></h1>
     <p class="intro">Un lugar claro y humano para reconciliarse con la muerte y saber qué hacer en cada momento, sin que nadie te venda nada.</p>
+    <figure class="hero-illu">
+      <svg viewBox="0 0 680 300" role="img" aria-label="Dos personas de la mano mirando el atardecer sobre unas colinas, con un sendero que se pierde en el horizonte">
+        <defs>
+          <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#171a2b"/>
+            <stop offset=".45" stop-color="#33294d"/>
+            <stop offset=".78" stop-color="#7a4a3a"/>
+            <stop offset="1" stop-color="#c98a4b"/>
+          </linearGradient>
+          <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#fbc531" stop-opacity=".55"/>
+            <stop offset=".55" stop-color="#fbc531" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#fbc531" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="sendero" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8c07a" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#e8c07a" stop-opacity=".12"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="680" height="300" fill="url(#cielo)"/>
+
+        <!-- estrellas tenues -->
+        <g fill="#e9e4d8">
+          <circle cx="70" cy="42" r="1.4" opacity=".7"/><circle cx="150" cy="26" r="1" opacity=".5"/>
+          <circle cx="238" cy="54" r="1.2" opacity=".6"/><circle cx="455" cy="34" r="1.3" opacity=".65"/>
+          <circle cx="545" cy="58" r="1" opacity=".5"/><circle cx="618" cy="30" r="1.5" opacity=".7"/>
+          <circle cx="108" cy="88" r="1" opacity=".4"/><circle cx="585" cy="98" r="1.1" opacity=".4"/>
+        </g>
+
+        <!-- sol y halo -->
+        <circle cx="340" cy="196" r="118" fill="url(#halo)"/>
+        <circle cx="340" cy="196" r="47" fill="#f6c453"/>
+        <circle cx="340" cy="196" r="47" fill="none" stroke="#ffe3a3" stroke-width="1.5" opacity=".8"/>
+
+        <!-- pájaros -->
+        <g fill="none" stroke="#14121f" stroke-width="2.2" stroke-linecap="round" opacity=".75">
+          <path d="M168 96 q9 -8 18 0 q9 -8 18 0"/>
+          <path d="M214 74 q7 -6 14 0 q7 -6 14 0"/>
+          <path d="M468 84 q8 -7 16 0 q8 -7 16 0"/>
+        </g>
+
+        <!-- colinas -->
+        <path d="M0 208 Q120 172 250 196 T680 188 V300 H0 Z" fill="#2c2440" opacity=".88"/>
+        <path d="M0 238 Q150 204 330 226 T680 220 V300 H0 Z" fill="#1d1a2e"/>
+        <path d="M0 268 Q190 240 370 258 T680 252 V300 H0 Z" fill="#12101d"/>
+
+        <!-- sendero hacia el horizonte -->
+        <path d="M332 226 C326 248 300 268 268 300 L392 300 C364 270 350 248 348 226 Z" fill="url(#sendero)"/>
+
+        <!-- árbol esbelto -->
+        <g fill="none" stroke="#0b0a14" stroke-linecap="round">
+          <path d="M118 252 C116 226 118 204 126 184" stroke-width="5"/>
+          <path d="M123 206 C108 194 96 188 82 186 M124 196 C138 184 152 178 166 178 M126 186 C122 170 116 160 106 152 M127 184 C136 170 146 162 158 158" stroke-width="3"/>
+          <path d="M96 189 C90 180 84 175 76 172 M150 180 C158 172 166 168 176 167" stroke-width="2"/>
+        </g>
+        <g fill="#0b0a14" opacity=".9">
+          <circle cx="82" cy="184" r="3"/><circle cx="106" cy="150" r="3"/><circle cx="160" cy="156" r="3"/><circle cx="178" cy="166" r="2.5"/>
+        </g>
+
+        <!-- dos personas de la mano, de espaldas: siluetas sencillas y humanas, pequeñas frente al paisaje -->
+        <g transform="translate(335 244) scale(0.58) translate(-335 -244)">
+          <!-- sombras suaves -->
+          <ellipse cx="313" cy="244" rx="27" ry="4" fill="#000" opacity=".38"/>
+          <ellipse cx="358" cy="244" rx="23" ry="3.6" fill="#000" opacity=".38"/>
+
+          <!-- él: cabeza, hombros, chaqueta y piernas en una silueta natural -->
+          <g fill="#14101f">
+            <path d="M307 154 h12 l-1 12 h-10 Z"/>
+            <ellipse cx="313" cy="146" rx="10.5" ry="12.5"/>
+            <path d="M292 206 L294 177 Q295 163 313 162 Q331 163 332 177 L334 206 Q313 211 292 206 Z"/>
+            <path d="M295 202 h17 l-2 36 h-13 Z"/>
+            <path d="M315 202 h17 l3 36 h-13 Z"/>
+            <path d="M293 238 h15 q5 1 4 5 h-22 q0-4 3-5 Z"/>
+            <path d="M320 238 h15 q5 1 4 5 h-22 q0-4 3-5 Z"/>
+          </g>
+          <path d="M297 170 C289 182 286 196 288 210" fill="none" stroke="#14101f" stroke-width="9" stroke-linecap="round"/>
+          <path d="M329 171 C335 181 338 189 339 197" fill="none" stroke="#14101f" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="288" cy="212" r="4.5" fill="#241820"/>
+          <!-- pelo corto, sin detalle sketch -->
+          <path d="M302 147 C301 136 306 131 313 131 C320 131 325 136 324 147 C321 141 317 139 313 139 C309 139 305 141 302 147 Z" fill="#0d0a14"/>
+
+          <!-- ella: melena, abrigo con cintura y vuelo, piernas -->
+          <path d="M345 157 C343 145 349 138 357 138 C365 138 371 145 369 157 L371 188 Q357 196 343 188 Z" fill="#19101c"/>
+          <ellipse cx="357" cy="152" rx="9" ry="11" fill="#1d1420"/>
+          <path d="M338 223 L342 184 Q343 169 357 168 Q371 169 372 184 L377 223 Q357 229 338 223 Z" fill="#1d1420"/>
+          <g fill="#19101c">
+            <path d="M346 220 h9 l-1 18 h-8 Z"/>
+            <path d="M361 220 h9 l1 18 h-8 Z"/>
+            <path d="M344 238 h13 q5 1 4 5 h-20 q0-4 3-5 Z"/>
+            <path d="M360 238 h13 q5 1 4 5 h-20 q0-4 3-5 Z"/>
+          </g>
+          <path d="M345 178 C341 185 339 191 339 197" fill="none" stroke="#1d1420" stroke-width="8" stroke-linecap="round"/>
+          <path d="M370 178 C376 188 378 199 377 211" fill="none" stroke="#1d1420" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="377" cy="213" r="4.2" fill="#241820"/>
+
+          <!-- manos unidas -->
+          <ellipse cx="339" cy="200" rx="6" ry="5" fill="#2a1b20"/>
+
+          <!-- leve contraluz del atardecer -->
+          <g fill="none" stroke="#ffd98a" stroke-width="1.6" stroke-linecap="round" opacity=".75">
+            <path d="M332 176 L334 205"/>
+            <path d="M343 183 L339 221"/>
+          </g>
+        </g>
+
+        <!-- hierba -->
+        <g stroke="#0b0a14" stroke-width="2" stroke-linecap="round">
+          <path d="M96 282 q2 -12 7 -17 M104 283 q0 -11 -5 -16"/>
+          <path d="M556 278 q2 -12 7 -17 M564 279 q0 -11 -5 -16"/>
+          <path d="M180 292 q2 -10 6 -14 M470 294 q2 -10 6 -14"/>
+        </g>
+
+        <g stroke="#e8c07a" stroke-width="1" stroke-linecap="round" opacity=".22">
+          <path d="M40 246 l14 -4 M62 252 l14 -4 M470 244 l14 -4 M500 250 l14 -4 M600 242 l14 -4"/>
+          <path d="M70 276 l16 -4 M420 280 l16 -4 M590 274 l16 -4"/>
+        </g>
+        <!-- marco interior fino -->
+        <rect x="10" y="10" width="660" height="280" rx="16" fill="none" stroke="#fbc531" stroke-width="1" opacity=".35"/>
+      </svg>
+    </figure>
 </header>
 
 <main>
+    <p class="quote"><svg class="quote-mark sketch" viewBox="0 0 54 24" aria-hidden="true"><path d="M4 18 C16 8 38 8 50 18" stroke-width="1.4"/><path d="M27 13 C27 8 25 5 21 3 M27 13 C28 8 31 5 35 4" stroke-width="1.4"/><circle cx="27" cy="15" r="1.8" fill="currentColor" stroke="none"/></svg>«Morir bien no es un producto que se compra.<br>Es una conversación que se tiene a tiempo.»</p>
+    <nav class="doors" aria-label="Por dónde entrar">
+      <a class="door" href="#paso-1"><svg class="sketch" viewBox="0 0 44 36" aria-hidden="true"><path d="M6 30 C14 22 18 16 22 6 C26 16 30 22 38 30" stroke-width="1.7"/><path d="M13 30 C17 24 20 19 22 13 C24 19 27 24 31 30" stroke-width="1.2" opacity=".65"/><circle cx="22" cy="5" r="2.4" stroke-width="1.5"/><path d="M4 33 H40" stroke-width="1.2" opacity=".6"/></svg><b>Quiero prepararme</b><span>Estoy bien, pero quiero mirar la muerte de frente y dejar las cosas claras, sin prisa y sin miedo.</span></a>
+      <a class="door" href="#paso-6"><svg class="sketch" viewBox="0 0 44 36" aria-hidden="true"><path d="M10 26 C8 18 12 10 20 7 M34 26 C36 18 32 10 24 7" stroke-width="1.7"/><path d="M10 26 C14 30 30 30 34 26 M14 22 C18 25 26 25 30 22" stroke-width="1.4"/><path d="M22 4 C20 7 20 9 22 11 C24 9 24 7 22 4 Z" stroke-width="1.5"/><path d="M22 13 V19" stroke-width="1.3"/></svg><b>Alguien se está muriendo</b><span>Quiero acompañar bien: qué decir, qué no decir, qué pasa en el cuerpo y qué hacer en las primeras horas.</span></a>
+      <a class="door" href="#cuando-muere"><svg class="sketch" viewBox="0 0 44 36" aria-hidden="true"><path d="M7 10 H37 V29 H7 Z" stroke-width="1.7"/><path d="M7 11 L22 22 L37 11" stroke-width="1.5"/><path d="M12 29 L19 20 M32 29 L25 20" stroke-width="1.1" opacity=".65"/></svg><b>Acaba de morir alguien</b><span>Necesito lo práctico, paso a paso y sin que nadie me venda nada en el peor momento.</span></a>
+    </nav>
 
     <!-- El recorrido: checklist -->
     <section class="checklist" aria-label="El recorrido en siete pasos">
@@ -324,17 +495,30 @@
         </ol>
     </section>
 
+<div class="divider" aria-hidden="true"><svg class="sketch" viewBox="0 0 74 28"><path d="M4 20 C18 10 30 8 37 16 C44 8 56 10 70 20" stroke-width="1.4"/><path d="M37 16 C37 10 35 6 31 3 M37 16 C38 10 41 6 45 4" stroke-width="1.3"/><circle cx="37" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></div>
     <!-- Primera parte -->
     <section class="block block-one">
-        <h2>Primera parte — Reconciliarse con la muerte</h2>
+        <div class="block-head"><svg class="sketch" viewBox="0 0 64 52" aria-hidden="true"><path d="M32 46 V22" stroke-width="1.8"/><path d="M32 30 C24 28 18 22 17 13 C26 14 31 20 32 30 Z M32 24 C39 22 44 16 45 8 C37 9 33 15 32 24 Z" stroke-width="1.5"/><path d="M18 48 C26 44 38 44 46 48" stroke-width="1.3" opacity=".7"/></svg><div><h2>Primera parte — Reconciliarse con la muerte</h2></div></div>
         <p class="block-note">El trabajo interior. Mirar el miedo, el duelo y la propia vida con honestidad. Sin esto, los papeles son solo trámites: primero reconciliarse, después actuar.</p>
 
-        <details class="chapter" id="paso-1" open>
-            <summary><span class="num">Paso 1</span>El miedo a la muerte y cómo suavizarlo</summary>
+        <details class="chapter" id="paso-1">
+            <summary><span class="num">Paso 1</span><svg class="sketch" viewBox="0 0 34 28" aria-hidden="true"><path d="M5 22 C11 14 16 10 17 4 C18 10 23 14 29 22" stroke-width="1.5"/><circle cx="17" cy="23" r="1.6" fill="currentColor" stroke="none"/></svg>El miedo a la muerte y cómo suavizarlo</summary>
             <p>El miedo a morir no se elimina: se mira, se nombra y se suaviza. La mayoría lo llevamos tapado con ruido, trabajo y planes, y sale cuando menos lo esperamos. Mirarlo de frente, un poco cada día, le quita fuerza.</p>
             <div class="exercise">
                 <h4>Ejercicio · La meditación al despertar</h4>
                 <p>Cada mañana, antes de coger el móvil, dos minutos en silencio. Recuerda que hoy puede ser un día cualquiera o el último, y que eso no es una amenaza: es lo que hace que este día valga. Respira y nombra una cosa que hoy sí merece la pena.</p>
+            </div>
+            <p>«Miedo a la muerte» es demasiado grande para trabajarlo entero. Suele ser uno de estos, más concreto y más tratable:</p>
+            <ul>
+                <li><strong>Miedo al dolor:</strong> se trabaja hablando con tu médico de cuidados paliativos y dejando tus voluntades por escrito (paso 5). Saber que hay alivio cambia mucho.</li>
+                <li><strong>Miedo a dejar a los tuyos:</strong> se trabaja hablando con ellos ahora, no protegiéndolos del tema.</li>
+                <li><strong>Miedo a no haber vivido:</strong> es el paso 3 y el 4. A veces el miedo a morir es, en realidad, miedo a no haber vivido todavía.</li>
+                <li><strong>Miedo a perder el control:</strong> se suaviza decidiendo en vida lo que sí puedes decidir, y practicando soltar lo demás en cosas pequeñas.</li>
+                <li><strong>Miedo a lo desconocido:</strong> nadie lo resuelve. Se acompaña: leer, hablar, estar con gente que ya ha mirado ahí.</li>
+            </ul>
+            <div class="exercise">
+                <h4>Ejercicio · Ponle nombre a tu miedo</h4>
+                <p>Completa la frase por escrito, sin corregirla: «Lo que de verdad me da miedo no es morir, es…». Léela al día siguiente. Casi siempre aparece algo concreto, y lo concreto se puede cuidar.</p>
             </div>
             <div class="exercise">
                 <h4>Ejercicio · Ser consciente de la muerte</h4>
@@ -343,11 +527,16 @@
         </details>
 
         <details class="chapter" id="paso-2">
-            <summary><span class="num">Paso 2</span>El duelo en el día a día</summary>
+            <summary><span class="num">Paso 2</span><svg class="sketch" viewBox="0 0 34 28" aria-hidden="true"><path d="M17 24 V10 M17 15 C12 14 9 11 8 6 C13 7 16 10 17 15 Z M17 12 C21 11 24 8 25 4 C20 5 17 8 17 12 Z" stroke-width="1.4"/></svg>El duelo en el día a día</summary>
             <p>El duelo no es solo por las personas que mueren. También se mueren los sueños, los proyectos, las expectativas, los animales y las etapas de la vida. Si no hacemos las paces con esos duelos pequeños, el duelo grande nos pilla sin práctica.</p>
             <div class="exercise">
                 <h4>Ejercicio · El duelo del día</h4>
                 <p>Cada noche, nombra una pequeña pérdida del día: algo que no salió, algo que se acabó, algo que echas de menos. No hace falta resolverlo. Solo nombrarlo y dejarlo estar un momento.</p>
+            </div>
+            <p>El duelo no va en línea recta ni tiene calendario. Hay días de rabia, días de alivio —y culpa por el alivio—, días en que parece que ya está y días en que vuelve entero por una canción. Nada de eso significa que lo estés haciendo mal.</p>
+            <div class="say">
+              <div class="yes"><h4>Suele ayudar</h4>Nombrar a la persona por su nombre. Contar la misma historia otra vez. Un ritual pequeño y repetido: una vela, un paseo, su comida un día al año. Pedir ayuda concreta: «ven el jueves», no «lo que necesites».</div>
+              <div class="no"><h4>Suele doler</h4>«Tienes que ser fuerte», «ya ha pasado tiempo», «al menos no sufrió» —aunque sea verdad—. Comparar duelos. Desaparecer después del funeral, que es cuando más falta hace la gente.</div>
             </div>
             <div class="exercise">
                 <h4>Ejercicio · Carta a lo perdido</h4>
@@ -356,16 +545,20 @@
         </details>
 
         <details class="chapter" id="paso-3">
-            <summary><span class="num">Paso 3</span>Pensar en la muerte para vivir mejor</summary>
+            <summary><span class="num">Paso 3</span><svg class="sketch" viewBox="0 0 34 28" aria-hidden="true"><circle cx="17" cy="13" r="8" stroke-width="1.5"/><path d="M17 5 V2 M17 24 V21 M9 13 H6 M28 13 H25" stroke-width="1.4"/></svg>Pensar en la muerte para vivir mejor</summary>
             <p>La impermanencia no es un castigo: es un espejo. Si esto se acaba, ¿qué es lo que importa de verdad? Pensar en la muerte no es deprimirse, es quitarle peso a lo que no lo tiene y dárselo a lo que sí.</p>
             <div class="exercise">
                 <h4>Ejercicio · Tu epitafio en una frase</h4>
                 <p>Escribe en una frase lo que te gustaría que dijera tu lápida. No lo que queda bien: lo que de verdad querrías que recordaran de ti. Léelo en voz alta. Si te suena ajeno, ahí hay trabajo: ¿qué habría que cambiar en tu vida para que fuera verdad?</p>
             </div>
+            <div class="exercise">
+                <h4>Ejercicio · Tres listas</h4>
+                <p>Si te quedara un año: ¿qué dejarías de hacer mañana mismo? ¿A quién llamarías esta semana? ¿Qué seguirías haciendo igual? La tercera lista es tu vida de verdad; las dos primeras te dicen dónde se te está escapando.</p>
+            </div>
         </details>
 
         <details class="chapter" id="paso-4">
-            <summary><span class="num">Paso 4</span>Mirar atrás: cómo he vivido</summary>
+            <summary><span class="num">Paso 4</span><svg class="sketch" viewBox="0 0 34 28" aria-hidden="true"><path d="M6 8 C11 6 15 7 17 10 C19 7 23 6 28 8 V23 C23 21 19 22 17 25 C15 22 11 21 6 23 Z M17 10 V25" stroke-width="1.4"/></svg>Mirar atrás: cómo he vivido</summary>
             <p>Una reflexión profunda sobre la propia vida. No sobre lo que has conseguido — esa es la lógica del mundo capitalista, y aquí no manda — sino sobre el amor que has dado en vida y las experiencias que has tenido. No se trata de hacer balance con reproches, sino de recoger lo vivido con gratitud. Concluir la vida con la sensación de misión cumplida: de ahí el nombre de este proyecto.</p>
             <div class="exercise">
                 <h4>Ejercicio · Diez momentos estrella</h4>
@@ -375,16 +568,21 @@
                 <h4>Ejercicio · Carta de gratitud a tu vida</h4>
                 <p>Escribe una carta agradeciendo a tu vida lo que te ha dado, tal como ha sido, con lo bueno y con lo torcido. Léela de vez en cuando. La gratitud es la forma más sencilla de reconciliarse con lo vivido.</p>
             </div>
+            <div class="exercise">
+                <h4>Ejercicio · Amor dado, amor recibido, pendiente</h4>
+                <p>Tres columnas. A quién has querido bien. Quién te ha querido bien a ti. Y qué queda pendiente: un perdón, un gracias, una conversación. Lo pendiente no necesita resolverse entero; a veces basta una frase dicha a tiempo. Esa frase, hoy, vale más que cualquier legado.</p>
+            </div>
         </details>
     </section>
 
+<div class="divider" aria-hidden="true"><svg class="sketch" viewBox="0 0 74 28"><path d="M4 20 C18 10 30 8 37 16 C44 8 56 10 70 20" stroke-width="1.4"/><path d="M37 16 C37 10 35 6 31 3 M37 16 C38 10 41 6 45 4" stroke-width="1.3"/><circle cx="37" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></div>
     <!-- Segunda parte -->
     <section class="block block-two">
-        <h2>Segunda parte — Guías prácticas para cada momento</h2>
+        <div class="block-head"><svg class="sketch" viewBox="0 0 64 52" aria-hidden="true"><path d="M10 42 C18 30 24 22 32 10 C40 22 46 30 54 42" stroke-width="1.8"/><path d="M19 42 C24 33 28 27 32 20 C36 27 40 33 45 42" stroke-width="1.2" opacity=".65"/><path d="M6 47 H58" stroke-width="1.3" opacity=".7"/><circle cx="32" cy="8" r="2.6" stroke-width="1.4"/></svg><div><h2>Segunda parte — Guías prácticas para cada momento</h2></div></div>
         <p class="block-note">El hacer. Qué preparar, qué decidir y qué pasos dar, en cada fase, con instrucciones concretas. Cada guía dice qué es, para qué sirve, cuándo hacerlo y cuánto cuesta — y cómo hacerlo más barato.</p>
 
         <details class="chapter" id="paso-5">
-            <summary><span class="num">Paso 5</span>Legado en vida</summary>
+            <summary><span class="num">Paso 5</span><svg class="sketch" viewBox="0 0 34 28" aria-hidden="true"><path d="M9 5 H23 L27 9 V24 H9 Z M23 5 V9 H27 M13 14 H23 M13 19 H20" stroke-width="1.4"/></svg>Legado en vida</summary>
             <p>Dejar las cosas preparadas en vida para que, cuando llegue el momento, nadie tenga que adivinar qué querías ni pelearse con papeles.</p>
             <ul>
                 <li><strong>Testamento vital</strong> (documento de voluntades anticipadas): instrucciones por escrito sobre los tratamientos médicos que quieres o no quieres recibir cuando ya no puedas decidir. En Cataluña se llama Document de Voluntats Anticipades (DVA).</li>
@@ -403,6 +601,23 @@
                 <p>Y firma conmigo, el Notario, que doy fe.</p>
                 <p class="note">Modelo orientativo para llevar a la notaría: el notario lo adapta a tu caso y a la ley aplicable. En Cataluña, el Codi civil tiene reglas propias de sucesión.</p>
             </div>
+            <h4 style="color:#fff">La carpeta de emergencia</h4>
+            <p>Un solo sitio —carpeta física, archivo cifrado, o ambos— que una persona de confianza sepa encontrar. No es morbo: es el regalo de no dejar un rompecabezas.</p>
+            <table>
+              <tr><th>Qué</th><th>Para qué</th></tr>
+              <tr><td>Voluntades anticipadas y testamento: dónde están</td><td>Que se cumpla lo que decidiste</td></tr>
+              <tr><td>Lista de personas a avisar, con teléfonos</td><td>Que nadie se entere por casualidad</td></tr>
+              <tr><td>Cuentas, seguros, deudas y suscripciones</td><td>Que no se sigan cobrando cosas ni se pierda dinero</td></tr>
+              <tr><td>Claves: gestor de contraseñas con acceso de emergencia</td><td>Sin dejar contraseñas en papel suelto</td></tr>
+              <tr><td>Qué hacer con mascotas, plantas, objetos con historia</td><td>Lo pequeño es lo que más duele decidir sin ti</td></tr>
+              <tr><td>Tu despedida soñada (paso 7) y mensajes de legado</td><td>Que la despedida se parezca a ti</td></tr>
+            </table>
+            <p><strong>Legado digital:</strong> decide qué pasa con tu correo, tus fotos y tus redes. Varios servicios permiten nombrar un contacto de legado o una persona inactiva autorizada; actívalo en vida, porque después es casi imposible.</p>
+            <div class="model">
+                <h4>Guión para abrir la conversación</h4>
+                <p>«No pasa nada y estoy bien. Precisamente por eso quiero hablar de esto ahora, con calma: si un día no pudiera decidir, quiero que sepas qué quiero. No tienes que decir nada hoy; solo escúchame y pregúntame lo que necesites.»</p>
+                <p class="note">Si la otra persona se cierra, no fuerces. Deja la puerta abierta y vuelve otro día. A veces basta dejarlo por escrito y decir dónde está.</p>
+            </div>
             <div class="exercise">
                 <h4>Ejercicio · La conversación</h4>
                 <p>Habla con la persona en la que más confías y cuéntale qué quieres y qué no quieres. No es una charla fácil, pero es la más importante del proyecto: ningún papel sustituye a una persona que sabe lo que quieres.</p>
@@ -411,7 +626,7 @@
         </details>
 
         <details class="chapter" id="paso-6">
-            <summary><span class="num">Paso 6</span>El momento de la muerte</summary>
+            <summary><span class="num">Paso 6</span><svg class="sketch" viewBox="0 0 34 28" aria-hidden="true"><path d="M8 21 C7 14 11 8 16 6 M26 21 C27 14 23 8 18 6 M8 21 C13 24 21 24 26 21" stroke-width="1.4"/><path d="M17 3 C15 6 15 8 17 10 C19 8 19 6 17 3 Z" stroke-width="1.3"/></svg>El momento de la muerte</summary>
             <p>Morir acompañado, con alguien que te escuche y esté contigo. Una muerte consciente, en lo posible. Y que las primeras horas no sean una carrera de decisiones impuestas por otros.</p>
             <ul>
                 <li>Buscar a alguien que pueda acompañarte: familia, amistades, una doula de final de vida.</li>
@@ -422,16 +637,28 @@
                 <h4>Ejercicio · Practicar la escucha</h4>
                 <p>Acompañar es, sobre todo, escuchar sin arreglar nada. Practícalo ahora con alguien que esté pasando un mal momento: estate, escucha, no des consejos. Esa es la habilidad que más falta hace al final de la vida.</p>
             </div>
+            <div class="say">
+              <div class="yes"><h4>Qué decir</h4>«Estoy aquí.» «No tienes que hacer nada.» «¿Quieres que hablemos de ello o prefieres silencio?» Nombrar lo que pasa: «Parece que hoy estás más cansado». Dar permiso: «Cuando tú quieras, puedes irte; nosotros estaremos bien» —solo si es verdad y nace de ti—.</div>
+              <div class="no"><h4>Qué evitar</h4>«Tienes que luchar», «no pienses en eso», prometer curaciones, hablar de la persona como si ya no estuviera delante de ella. El oído suele ser de lo último que se apaga: habla como si te escuchara, porque probablemente te escucha.</div>
+            </div>
+            <p><strong>Lo que suele pasar en el cuerpo</strong> —para que no asuste si nadie te lo ha contado—: cada vez menos hambre y sed, más sueño, respiración irregular con pausas, manos y pies fríos, a veces inquietud o ver a personas que ya murieron. No forzar comida ni bebida: mojar los labios y la boca alivia más. Ante dolor, ahogo o agitación, llama al equipo de paliativos: para eso están, a cualquier hora.</p>
             <p class="cost"><strong>Sin prisas:</strong> en las primeras horas no hay nada urgente que decidir. Que nadie te empuje a contratar nada rápido. Tómate el tiempo que necesites.</p>
         </details>
 
         <details class="chapter" id="paso-7">
-            <summary><span class="num">Paso 7</span>El cuerpo y la despedida</summary>
+            <summary><span class="num">Paso 7</span><svg class="sketch" viewBox="0 0 34 28" aria-hidden="true"><path d="M17 24 V12 M17 16 C11 15 7 11 6 5 C12 6 16 10 17 16 Z M17 13 C22 12 25 9 26 4 C21 5 17 8 17 13 Z M9 26 C14 23 20 23 25 26" stroke-width="1.4"/></svg>El cuerpo y la despedida</summary>
             <p>El entierro y el destino del cuerpo, decididos por la persona antes, en su testamento. Que se ponga en marcha sin que la familia tenga que pagar mucho ni estar pendiente de gestiones.</p>
             <ul>
                 <li><strong>Entierro natural:</strong> ataúd biodegradable (cartón reciclado desde unos 300&nbsp;€, madera sin tratar 400–1.000&nbsp;€) o urna biodegradable con las cenizas junto a un árbol. El cementerio de Roques Blanques (Barcelona) es el único de España que funciona íntegramente con criterios ecológicos.</li>
                 <li><strong>Las cenizas en la naturaleza:</strong> se pueden depositar en el mar con empresas autorizadas (unos 675&nbsp;€ con embarcación exclusiva, unos 295&nbsp;€ sin presencia) o plantarlas con un árbol en un bosque memorial. Esparcirlas por libre, sin permiso, puede salir caro: la normativa lo limita.</li>
                 <li><strong>Velar en casa y despedidas caseras:</strong> siempre que la normativa lo permita, una despedida sencilla en casa o en un lugar querido cuesta poco y dice mucho más que un tanatorio.</li>
+            </ul>
+            <p><strong>Si tratas con una funeraria, recuerda:</strong> estás comprando en el peor momento, y el sector lo sabe. Pide siempre presupuesto desglosado por escrito antes de firmar, pregunta qué es obligatorio y qué es opcional —casi todo es opcional—, compara al menos dos empresas si puedes, y di en voz alta tu límite: «Queremos lo más sencillo y digno; nuestro presupuesto es este». Una frase así cambia toda la conversación.</p>
+            <ul>
+                <li>¿Qué incluye exactamente y qué se paga aparte (tasas, cementerio, crematorio)?</li>
+                <li>¿Cuál es el ataúd más sencillo que tenéis? ¿Podemos aportar el nuestro?</li>
+                <li>¿Podemos velar en casa o en un lugar nuestro, y qué necesitáis para ello?</li>
+                <li>¿Qué pasa si decimos que no a flores, esquelas, música y coche de acompañamiento?</li>
             </ul>
             <div class="exercise">
                 <h4>Ejercicio · Mi despedida soñada</h4>
@@ -441,9 +668,64 @@
         </details>
     </section>
 
+    <section class="block block-two" id="cuando-muere">
+        <div class="block-head"><svg class="sketch" viewBox="0 0 64 52" aria-hidden="true"><path d="M14 40 C12 28 18 17 28 13 M50 40 C52 28 46 17 36 13" stroke-width="1.8"/><path d="M14 40 C22 46 42 46 50 40 M20 35 C27 39 37 39 44 35" stroke-width="1.4"/><path d="M32 6 C29 10 29 13 32 16 C35 13 35 10 32 6 Z" stroke-width="1.5"/></svg><div><h2>Cuando muere alguien cercano</h2></div></div>
+        <p class="block-note">Lo práctico, en orden, para no tener que pensarlo todo a la vez. Orientación general para España; cada comunidad y cada caso tienen sus matices.</p>
+        <details class="chapter">
+            <summary><span class="num">Guía</span>Las primeras horas</summary>
+            <ol class="timeline">
+                <li><b>Respira. No hay prisa.</b> Puedes quedarte un rato con la persona, tocarla, hablarle, llorar o no llorar. Nada de eso está mal.</li>
+                <li><b>Certificado de defunción.</b> Lo firma un médico. Si muere en casa, llama a su centro de salud, al 061/112 o al equipo de paliativos si lo tenía; si hay dudas sobre la causa, interviene el juzgado y no hay que mover nada.</li>
+                <li><b>Avisa a los más cercanos</b> antes que a nadie más, y reparte tareas: una persona avisa, otra se queda, otra se encarga de papeles. Nadie debería hacerlo todo.</li>
+                <li><b>Busca sus voluntades</b> (carpeta de emergencia, testamento, despedida escrita) antes de contratar nada. Lo que la persona dejó decidido manda.</li>
+                <li><b>Funeraria, solo cuando estéis listos.</b> Presupuesto desglosado, lo más sencillo, sin paquetes. La licencia de enterramiento o incineración la tramita normalmente la funeraria en el Registro Civil con el certificado médico.</li>
+            </ol>
+        </details>
+        <details class="chapter">
+            <summary><span class="num">Guía</span>Los primeros días y semanas</summary>
+            <ul>
+                <li><strong>Certificado literal de defunción</strong> en el Registro Civil: pide varias copias, las piden en todas partes.</li>
+                <li><strong>Certificado de últimas voluntades</strong> (pasados 15 días hábiles): dice si hay testamento y ante qué notario. Y <strong>certificado de seguros de fallecimiento</strong>, por si había pólizas que nadie conocía.</li>
+                <li><strong>Herencia:</strong> el impuesto de sucesiones se presenta en general en 6 meses desde la muerte, prorrogables si se pide a tiempo. No firmes ni repartas nada con prisa; una notaría o gestoría de confianza ordena el proceso.</li>
+                <li><strong>Bajas y avisos:</strong> banco, Seguridad Social/pensión, suministros, suscripciones, redes y correo. La carpeta de emergencia del paso 5 convierte esto en una tarde en vez de en meses.</li>
+                <li><strong>La casa y las cosas:</strong> no hay ninguna obligación de vaciar nada rápido. Guarda primero lo que tenga historia; lo demás puede esperar a que duela menos.</li>
+            </ul>
+        </details>
+        <details class="chapter">
+            <summary><span class="num">Guía</span>Después: el duelo que sigue</summary>
+            <p>Cuando se van las visitas empieza el duelo de verdad. Es normal que el segundo o tercer mes sea peor que el primero. Mantén un ritual pequeño, acepta ayuda concreta, y si el duelo te impide vivir durante mucho tiempo, busca acompañamiento —grupo de duelo, terapia, Death Café—: pedir ayuda también es una forma de querer a quien se fue.</p>
+        </details>
+    </section>
+
+    <section class="resources" id="plantillas">
+        <div class="res-head"><svg class="sketch" viewBox="0 0 52 42" aria-hidden="true"><path d="M14 5 H36 L43 12 V37 H14 Z" stroke-width="1.7"/><path d="M36 5 V12 H43 M20 18 H37 M20 24 H37 M20 30 H31" stroke-width="1.3"/></svg><h2>Plantillas para copiar</h2></div>
+        <p class="block-note">Para los momentos en que no salen las palabras. Adáptalas a tu voz.</p>
+        <h3>Mensaje para avisar de una muerte</h3>
+        <div class="template" id="tpl-aviso">Hola, soy [nombre]. Te escribo con una noticia triste: [nombre] ha muerto [hoy / esta noche], en [lugar], acompañado/a. Estamos [en casa / en el hospital]. La despedida será [día, hora y lugar, si se sabe]. No hace falta que contestes a este mensaje. Gracias por haber formado parte de su vida.</div>
+        <button class="btn" data-copy="tpl-aviso">Copiar</button>
+        <h3>Mi despedida, en una página</h3>
+        <div class="template" id="tpl-despedida">Cuando muera, me gustaría:
+— Que aviséis a: [lista]
+— Que mi cuerpo sea: [enterrado / incinerado / donado, dónde]
+— Una despedida en [lugar], con [música / silencio / lecturas]
+— Que se diga de mí: [una frase]
+— Que no se gaste en: [flores / esquelas / lo que sea]
+— Mis mensajes de legado están en: [sitio], y se encarga: [persona]</div>
+        <button class="btn" data-copy="tpl-despedida">Copiar</button>
+        <button class="btn" onclick="window.print()">Imprimir esta guía</button>
+    </section>
+
+    <section class="resources">
+        <div class="res-head"><svg class="sketch" viewBox="0 0 52 42" aria-hidden="true"><circle cx="26" cy="21" r="16" stroke-width="1.6"/><path d="M20 16 C20 12 24 10 27 12 C30 14 30 18 26 20 V24" stroke-width="1.7"/><circle cx="26" cy="29" r="1.6" fill="currentColor" stroke="none"/></svg><h2>Preguntas frecuentes</h2></div>
+        <details class="chapter"><summary>¿Es legal velar en casa?</summary><p>En general sí, cumpliendo la normativa sanitaria mortuoria de tu comunidad y con los certificados en regla; la funeraria que contrates para el traslado puede informarte de los requisitos concretos. Pregunta antes de asumir que hay que ir a un tanatorio.</p></details>
+        <details class="chapter"><summary>¿Tengo que contratar una funeraria?</summary><p>En la práctica, el traslado del cuerpo y varios trámites los hace una empresa funeraria autorizada. Lo que no tienes que contratar es el paquete entero: puedes pedir solo lo imprescindible y hacer la despedida a tu manera.</p></details>
+        <details class="chapter"><summary>¿Y si no dejó nada escrito?</summary><p>Entonces decidís los que quedáis, con lo que sabéis de la persona. Lo sencillo y lo que se le parezca suele ser la mejor brújula. Y deja tú lo tuyo escrito: es el regalo que a ti te faltó.</p></details>
+        <details class="chapter"><summary>¿Hablar de esto no trae mala suerte?</summary><p>Trae lo contrario: conversaciones que luego ya no se pueden tener. La muerte llega igual; la diferencia es si llega con las cosas habladas.</p></details>
+    </section>
+
     <!-- Recursos -->
     <section class="resources">
-        <h2>Encuentros y recursos</h2>
+        <div class="res-head"><svg class="sketch" viewBox="0 0 52 42" aria-hidden="true"><path d="M10 18 H36 V28 C36 33 31 36 25 36 H20 C14 36 10 33 10 28 Z" stroke-width="1.7"/><path d="M36 21 H40 C44 21 44 29 39 29 H36 M17 13 C16 10 18 8 17 5 M26 13 C25 10 27 8 26 5" stroke-width="1.4"/></svg><h2>Encuentros y recursos</h2></div>
         <p class="block-note">Hablar de la muerte se aprende hablando de la muerte. Aquí, lugares donde hacerlo y documentación para empezar.</p>
 
         <h3>Death Cafés — hablar de la muerte con un café</h3>
@@ -478,7 +760,7 @@
 
 <p class="legal">Las guías de esta página son orientación general para pensar y prepararse, no asesoría legal ni médica. Para decisiones concretas, consulta con profesionales de confianza.</p>
 
-<footer><em>Re</em>consciente: un sitio para apartarse un rato y mirar las cosas desde otro lado.<br>Un proyecto hecho a mano y a máquina por República Consciente. Instagram: <a href="https://www.instagram.com/re.consciente/" target="_blank" rel="noopener">@re.consciente</a></footer>
+<footer><svg class="footer-sprig sketch" viewBox="0 0 88 34" aria-hidden="true"><path d="M6 26 C24 14 64 14 82 26" stroke-width="1.3"/><path d="M44 19 V8 M44 13 C38 12 34 8 33 3 C39 4 43 8 44 13 Z M44 11 C49 10 53 6 54 2 C48 3 45 6 44 11 Z" stroke-width="1.3"/></svg><em>Re</em>consciente: un sitio para apartarse un rato y mirar las cosas desde otro lado.<br>Un proyecto hecho a mano y a máquina por República Consciente. Instagram: <a href="https://www.instagram.com/re.consciente/" target="_blank" rel="noopener">@re.consciente</a></footer>
 
 <script>
 (function () {
@@ -507,6 +789,22 @@
         });
     });
     render();
+    function openTarget(){
+        if(!location.hash) return;
+        var el=document.querySelector(location.hash);
+        if(!el) return;
+        if(el.tagName==="DETAILS") el.open=true;
+        var first=el.querySelector&&el.querySelector("details.chapter");
+        if(first&&el.id==="cuando-muere") first.open=true;
+    }
+    window.addEventListener("hashchange",openTarget);
+    openTarget();
+    document.querySelectorAll("[data-copy]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+            var el=document.getElementById(btn.getAttribute("data-copy"));
+            if(el&&navigator.clipboard){navigator.clipboard.writeText(el.textContent.trim());btn.textContent="Copiado ✓";setTimeout(function(){btn.textContent="Copiar";},2000);}
+        });
+    });
 })();
 </script>
 
