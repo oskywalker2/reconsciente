@@ -61,6 +61,14 @@
   .gasto .del{background:none;color:#b03a2e;padding:.2rem .4rem;font-size:.8rem}
   .chk-persona{display:flex;gap:.4rem;align-items:center;font-family:sans-serif;font-size:.95rem;color:var(--ink);cursor:pointer}
   .chk-persona input{width:1.25rem;height:1.25rem}
+
+  .calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.45rem;margin:.6rem 0}
+  .calc-grid label{display:flex;gap:.55rem;align-items:flex-start;background:#fbf6e7;border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;font-size:.95rem;color:var(--ink);cursor:pointer;margin:0}
+  .calc-grid input{width:1.25rem;height:1.25rem;flex:none;margin-top:.1rem}
+  .calc-alarm{background:#fdecea;border:1.5px solid #b03a2e;border-radius:12px;padding:.8rem 1rem;margin:.8rem 0}
+  .calc-result{border-top:1px solid var(--line);padding:.8rem 0}
+  .calc-bar{height:.65rem;background:#efe7d2;border-radius:999px;overflow:hidden}
+  .calc-bar i{display:block;height:100%;background:var(--accent2)}
   .nuevo{margin-left:auto;flex:none;width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);align-self:center}
 </style>
 </head>
@@ -249,6 +257,30 @@
       <li>En Putumayo: repelente, mosquitero, ropa de lluvia y botiquín básico. Agua filtrada.</li>
     </ul>
   </div>
+</section>
+
+
+<section id="calculadora-sintomas" class="collapsed">
+  <h2>🌡️ Calculadora de síntomas tropicales (offline)</h2>
+  <p><strong>Orientación, no diagnóstico.</strong> Marca lo que notas ahora. Funciona sin conexión. Muchas enfermedades se parecen y solo una prueba médica las distingue.</p>
+  <div class="calc-alarm"><strong>🚨 Busca atención urgente / llama al 123</strong> si hay dificultad para respirar, confusión, convulsiones, rigidez de cuello, desmayo, sangrado importante, vómitos que no paran, dolor abdominal fuerte, no orinar, piel amarilla con fiebre alta, o no puedes beber. Con fiebre en zona de malaria, no esperes varios días: pide prueba de malaria el mismo día.</div>
+  <h3>1. ¿Qué notas?</h3>
+  <div class="calc-grid" id="calcSintomas"></div>
+  <h3>2. ¿Qué ha pasado antes?</h3>
+  <div class="calc-grid" id="calcContexto"></div>
+  <p><button type="button" id="calcBtn">Ver enfermedades posibles</button> <button type="button" class="ghost" id="calcClear">Borrar marcas</button></p>
+  <div id="calcOut" aria-live="polite"></div>
+  <h3>Señales que ayudan a distinguir</h3>
+  <ul>
+    <li><strong>Malaria:</strong> fiebre con escalofríos y sudoración en oleadas; puede empeorar rápido. Prueba urgente.</li>
+    <li><strong>Dengue:</strong> fiebre, dolor detrás de los ojos, dolor muscular y sarpullido. Evita ibuprofeno/aspirina; usa paracetamol según pauta.</li>
+    <li><strong>Chikungunya:</strong> dolor articular muy intenso, a veces manos/pies hinchados.</li>
+    <li><strong>Zika:</strong> sarpullido con picor y ojos rojos sin pus; fiebre leve o sin fiebre.</li>
+    <li><strong>Fiebre amarilla:</strong> fiebre, piel/ojos amarillos, orina oscura o sangrado: urgencia.</li>
+    <li><strong>Leptospirosis:</strong> tras agua de río, barro o inundación; dolor fuerte de pantorrillas y ojos rojos.</li>
+    <li><strong>Leishmaniasis:</strong> úlcera o grano en la piel que crece y no cura en semanas.</li>
+  </ul>
+  <p class="small">Mientras tanto: bebe agua o suero oral a sorbos, descansa, anota temperatura y síntomas, y no tomes antibióticos ni antimaláricos por tu cuenta salvo pauta médica previa. Si empeoras, busca centro de salud aunque la calculadora dé compatibilidad baja.</p>
 </section>
 
 <section class="collapsed info-sec">
@@ -453,6 +485,7 @@
   var NOVEDADES={
     '📰 Noticias locales que nos afectan':'2026-12-28',
     '🇨🇴 La sociedad colombiana: economía, política y costumbres':'2026-12-28',
+    '🌡️ Calculadora de síntomas tropicales (offline)':'2026-12-30',
     '📅 Plan de días':'2026-12-26',
     '🛫 Prueba de salida de Colombia: estrategias':'2026-12-26',
     '🏙️ Medellín':'2026-12-26',
@@ -870,6 +903,44 @@
     if(h)marcarNovedad(sec,h,NOVEDADES[tituloSeccion(h)]);
   });
   activarPlegables(document);
+})();
+</script>
+
+<script>
+(function(){
+ var sintomas=[
+  ['fiebre','Fiebre o sensación de fiebre'],['oleadas','Escalofríos y sudoración en oleadas'],['cabeza','Dolor de cabeza'],['ojos','Dolor detrás de los ojos'],['musculos','Dolor muscular o corporal'],['articulaciones','Dolor articular muy intenso'],['hinchazon','Manos o pies hinchados'],['sarpullido','Sarpullido o manchas en la piel'],['picor','Picor en la piel'],['ojosrojos','Ojos rojos sin pus'],['nauseas','Náuseas o vómitos'],['abdomen','Dolor abdominal'],['diarrea','Diarrea'],['sangreheces','Sangre en las heces'],['amarillo','Piel u ojos amarillos'],['orinaoscura','Orina muy oscura'],['sangrado','Sangrado de encías/nariz o moratones'],['pantorrillas','Dolor fuerte en pantorrillas'],['ulcera','Úlcera/grano en piel que no cura'],['cansancio','Cansancio extremo'],['tos','Tos o dificultad para respirar'],['confusion','Confusión, rigidez de cuello o convulsión']
+ ];
+ var contexto=[
+  ['mosquitos','Muchas picaduras de mosquito'],['noche','Picaduras sobre todo al anochecer/noche'],['rio','Baño en río, barro o inundación'],['agua','Agua/comida dudosa'],['selva','Herida o picadura en la selva hace semanas'],['viajeros','Otras personas del grupo enfermas']
+ ];
+ var enfermedades=[
+  {n:'Malaria',d:'Fiebre en zona selvática: pide prueba hoy. Puede empeorar rápido.',w:{fiebre:3,oleadas:4,cabeza:2,musculos:2,nauseas:1,cansancio:2,amarillo:2,orinaoscura:2,confusion:3,mosquitos:2,noche:2}},
+  {n:'Dengue',d:'Hidrátate, paracetamol según pauta y evita ibuprofeno/aspirina. Vigila sangrado y dolor abdominal.',w:{fiebre:3,ojos:4,cabeza:2,musculos:3,articulaciones:1,sarpullido:2,nauseas:1,sangrado:3,cansancio:1,mosquitos:2}},
+  {n:'Chikungunya',d:'El dolor articular intenso es la pista principal; puede durar semanas.',w:{fiebre:2,articulaciones:5,hinchazon:3,musculos:2,sarpullido:2,cabeza:1,mosquitos:2}},
+  {n:'Zika',d:'Sarpullido con picor y ojos rojos; importante avisar si hay embarazo o pareja embarazada.',w:{sarpullido:4,picor:3,ojosrojos:4,fiebre:1,articulaciones:2,musculos:1,mosquitos:2}},
+  {n:'Fiebre amarilla',d:'Urgente si hay color amarillo, orina oscura o sangrado.',w:{fiebre:3,amarillo:5,orinaoscura:4,sangrado:3,nauseas:2,musculos:2,cabeza:1,mosquitos:1}},
+  {n:'Leptospirosis',d:'Piensa en ella tras río/barro/inundación; necesita valoración médica y antibiótico si se confirma/sospecha.',w:{fiebre:3,pantorrillas:4,ojosrojos:3,musculos:2,cabeza:2,amarillo:2,orinaoscura:2,rio:4}},
+  {n:'Infección intestinal / diarrea del viajero',d:'Suero oral a sorbos. Urgente si hay sangre, fiebre alta o deshidratación.',w:{diarrea:5,abdomen:3,nauseas:2,fiebre:1,sangreheces:3,agua:3,viajeros:2}},
+  {n:'Fiebre tifoidea / hepatitis A',d:'Fiebre prolongada o color amarillo tras agua/comida dudosa: análisis médicos.',w:{fiebre:3,cabeza:2,abdomen:2,diarrea:1,amarillo:3,orinaoscura:2,cansancio:2,agua:3}},
+  {n:'Leishmaniasis cutánea',d:'Úlcera que no cura: foto con fecha, no quemarla; valoración médica.',w:{ulcera:6,selva:3,mosquitos:1}}
+ ];
+ function pintar(id,arr){var c=document.getElementById(id);arr.forEach(function(x){var l=document.createElement('label');var i=document.createElement('input');i.type='checkbox';i.value=x[0];l.appendChild(i);l.appendChild(document.createTextNode(x[1]));c.appendChild(l);});}
+ pintar('calcSintomas',sintomas);pintar('calcContexto',contexto);
+ var etiquetas={};sintomas.concat(contexto).forEach(function(x){etiquetas[x[0]]=x[1];});
+ document.getElementById('calcClear').addEventListener('click',function(){document.querySelectorAll('#calculadora-sintomas input').forEach(function(i){i.checked=false;});document.getElementById('calcOut').innerHTML='';});
+ document.getElementById('calcBtn').addEventListener('click',function(){
+  var sel=[].slice.call(document.querySelectorAll('#calculadora-sintomas input:checked')).map(function(i){return i.value;});
+  var out=document.getElementById('calcOut');
+  if(!sel.length){out.innerHTML='<p>Marca al menos un síntoma.</p>';return;}
+  var alarma=sel.indexOf('confusion')>=0||sel.indexOf('tos')>=0||sel.indexOf('sangrado')>=0||sel.indexOf('amarillo')>=0;
+  var res=enfermedades.map(function(e){var puntos=0,total=0,coinciden=[];Object.keys(e.w).forEach(function(k){total+=e.w[k];if(sel.indexOf(k)>=0){puntos+=e.w[k];coinciden.push(etiquetas[k]);}});return {n:e.n,d:e.d,p:Math.round(100*puntos/total),coinciden:coinciden};}).filter(function(r){return r.p>0;}).sort(function(a,b){return b.p-a.p;}).slice(0,3);
+  var h=alarma?'<div class="calc-alarm"><strong>🚨 Hay un signo de alarma: busca atención urgente hoy.</strong></div>':'';
+  h+='<h3>Posibilidades orientativas</h3><p class="small">Compatibilidad con tus marcas, no probabilidad real ni diagnóstico.</p>';
+  res.forEach(function(r){h+='<div class="calc-result"><strong>'+r.n+' · '+r.p+' % compatible</strong><div class="calc-bar"><i style="width:'+r.p+'%"></i></div><p>'+r.d+'</p><p class="small">Coincide: '+r.coinciden.join(', ')+'.</p></div>';});
+  h+='<p><strong>Qué hacer ahora:</strong> si hay fiebre en Putumayo, pide valoración y prueba de malaria/dengue según criterio local. Lleva anotados síntomas, temperatura, medicamentos y vacunas.</p>';
+  out.innerHTML=h;
+ });
 })();
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('colombia-sw.js');}</script>
