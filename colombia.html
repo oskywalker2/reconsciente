@@ -69,6 +69,8 @@
   .calc-result{border-top:1px solid var(--line);padding:.8rem 0}
   .calc-bar{height:.65rem;background:#efe7d2;border-radius:999px;overflow:hidden}
   .calc-bar i{display:block;height:100%;background:var(--accent2)}
+  section.subsec{margin:.9rem 0 .2rem;padding:1rem 1.1rem;background:#fbf6e7;box-shadow:none}
+  section.subsec>h2{font-size:1.12rem}
   .nuevo{margin-left:auto;flex:none;width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);align-self:center}
 </style>
 </head>
@@ -257,31 +259,31 @@
       <li>En Putumayo: repelente, mosquitero, ropa de lluvia y botiquín básico. Agua filtrada.</li>
     </ul>
   </div>
+  <section id="calculadora-sintomas" class="collapsed subsec">
+    <h2>Enfermedades tropicales</h2>
+    <p><strong>Orientación, no diagnóstico.</strong> Marca lo que notas ahora. Funciona sin conexión. Muchas enfermedades se parecen y solo una prueba médica las distingue.</p>
+    <div class="calc-alarm"><strong>🚨 Busca atención urgente / llama al 123</strong> si hay dificultad para respirar, confusión, convulsiones, rigidez de cuello, desmayo, sangrado importante, vómitos que no paran, dolor abdominal fuerte, no orinar, piel amarilla con fiebre alta, o no puedes beber. Con fiebre en zona de malaria, no esperes varios días: pide prueba de malaria el mismo día.</div>
+    <h3>1. ¿Qué notas?</h3>
+    <div class="calc-grid" id="calcSintomas"></div>
+    <h3>2. ¿Qué ha pasado antes?</h3>
+    <div class="calc-grid" id="calcContexto"></div>
+    <p><button type="button" id="calcBtn">Ver enfermedades posibles</button> <button type="button" class="ghost" id="calcClear">Borrar marcas</button></p>
+    <div id="calcOut" aria-live="polite"></div>
+    <h3>Señales que ayudan a distinguir</h3>
+    <ul>
+      <li><strong>Malaria:</strong> fiebre con escalofríos y sudoración en oleadas; puede empeorar rápido. Prueba urgente.</li>
+      <li><strong>Dengue:</strong> fiebre, dolor detrás de los ojos, dolor muscular y sarpullido. Evita ibuprofeno/aspirina; usa paracetamol según pauta.</li>
+      <li><strong>Chikungunya:</strong> dolor articular muy intenso, a veces manos/pies hinchados.</li>
+      <li><strong>Zika:</strong> sarpullido con picor y ojos rojos sin pus; fiebre leve o sin fiebre.</li>
+      <li><strong>Fiebre amarilla:</strong> fiebre, piel/ojos amarillos, orina oscura o sangrado: urgencia.</li>
+      <li><strong>Leptospirosis:</strong> tras agua de río, barro o inundación; dolor fuerte de pantorrillas y ojos rojos.</li>
+      <li><strong>Leishmaniasis:</strong> úlcera o grano en la piel que crece y no cura en semanas.</li>
+    </ul>
+    <p class="small">Mientras tanto: bebe agua o suero oral a sorbos, descansa, anota temperatura y síntomas, y no tomes antibióticos ni antimaláricos por tu cuenta salvo pauta médica previa. Si empeoras, busca centro de salud aunque la calculadora dé compatibilidad baja.</p>
+  </section>
 </section>
 
 
-<section id="calculadora-sintomas" class="collapsed">
-  <h2>🌡️ Calculadora de síntomas tropicales (offline)</h2>
-  <p><strong>Orientación, no diagnóstico.</strong> Marca lo que notas ahora. Funciona sin conexión. Muchas enfermedades se parecen y solo una prueba médica las distingue.</p>
-  <div class="calc-alarm"><strong>🚨 Busca atención urgente / llama al 123</strong> si hay dificultad para respirar, confusión, convulsiones, rigidez de cuello, desmayo, sangrado importante, vómitos que no paran, dolor abdominal fuerte, no orinar, piel amarilla con fiebre alta, o no puedes beber. Con fiebre en zona de malaria, no esperes varios días: pide prueba de malaria el mismo día.</div>
-  <h3>1. ¿Qué notas?</h3>
-  <div class="calc-grid" id="calcSintomas"></div>
-  <h3>2. ¿Qué ha pasado antes?</h3>
-  <div class="calc-grid" id="calcContexto"></div>
-  <p><button type="button" id="calcBtn">Ver enfermedades posibles</button> <button type="button" class="ghost" id="calcClear">Borrar marcas</button></p>
-  <div id="calcOut" aria-live="polite"></div>
-  <h3>Señales que ayudan a distinguir</h3>
-  <ul>
-    <li><strong>Malaria:</strong> fiebre con escalofríos y sudoración en oleadas; puede empeorar rápido. Prueba urgente.</li>
-    <li><strong>Dengue:</strong> fiebre, dolor detrás de los ojos, dolor muscular y sarpullido. Evita ibuprofeno/aspirina; usa paracetamol según pauta.</li>
-    <li><strong>Chikungunya:</strong> dolor articular muy intenso, a veces manos/pies hinchados.</li>
-    <li><strong>Zika:</strong> sarpullido con picor y ojos rojos sin pus; fiebre leve o sin fiebre.</li>
-    <li><strong>Fiebre amarilla:</strong> fiebre, piel/ojos amarillos, orina oscura o sangrado: urgencia.</li>
-    <li><strong>Leptospirosis:</strong> tras agua de río, barro o inundación; dolor fuerte de pantorrillas y ojos rojos.</li>
-    <li><strong>Leishmaniasis:</strong> úlcera o grano en la piel que crece y no cura en semanas.</li>
-  </ul>
-  <p class="small">Mientras tanto: bebe agua o suero oral a sorbos, descansa, anota temperatura y síntomas, y no tomes antibióticos ni antimaláricos por tu cuenta salvo pauta médica previa. Si empeoras, busca centro de salud aunque la calculadora dé compatibilidad baja.</p>
-</section>
 
 <section class="collapsed info-sec">
   <h2>💳 Dinero en Colombia</h2>
@@ -485,7 +487,7 @@
   var NOVEDADES={
     '📰 Noticias locales que nos afectan':'2026-12-28',
     '🇨🇴 La sociedad colombiana: economía, política y costumbres':'2026-12-28',
-    '🌡️ Calculadora de síntomas tropicales (offline)':'2026-12-30',
+    '💉 Salud':'2026-12-31',
     '📅 Plan de días':'2026-12-26',
     '🛫 Prueba de salida de Colombia: estrategias':'2026-12-26',
     '🏙️ Medellín':'2026-12-26',
@@ -609,6 +611,7 @@
       });
       if(!grupos.length)return;
       var cont=document.getElementById('infoHoja'); cont.innerHTML='';
+      var calc=document.getElementById('calculadora-sintomas');
       grupos.forEach(function(sec){
         var section=document.createElement('section'); section.className='collapsed';
         var h=document.createElement('h2'); h.textContent=sec;
@@ -623,7 +626,9 @@
           });
           ul.appendChild(li);});
         marcarNovedad(section,h,novedades[sec]||NOVEDADES[sec]);
-        section.appendChild(h); section.appendChild(ul); cont.appendChild(section);
+        section.appendChild(h); section.appendChild(ul);
+        if(sec==='💉 Salud'&&calc)section.appendChild(calc);
+        cont.appendChild(section);
       });
       document.querySelectorAll('.info-sec').forEach(function(el){el.remove();});
       activarPlegables(cont);
@@ -729,6 +734,12 @@
       h.addEventListener('click',function(){
         sec.classList.toggle('collapsed');
         save(key,sec.classList.contains('collapsed')?'1':'0');
+        if(sec.classList.contains('collapsed')){
+          sec.querySelectorAll(':scope > section').forEach(function(sub){
+            sub.classList.add('collapsed');
+            save('collapsed-'+(sub.id||tituloSeccion(sub.querySelector('h2'))),'1');
+          });
+        }
         if(!sec.classList.contains('collapsed'))novedadVista(sec);
       });
     });
