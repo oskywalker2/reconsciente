@@ -72,6 +72,11 @@
   section.subsec{margin:.9rem 0 .2rem;padding:1rem 1.1rem;background:#fbf6e7;box-shadow:none}
   section.subsec>h2{font-size:1.12rem}
   .nuevo{margin-left:auto;flex:none;width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);align-self:center}
+  .drag-handle{margin-left:auto;flex:none;cursor:grab;touch-action:none;color:var(--accent);font-size:1.15rem;line-height:1;padding:.35rem .45rem;border-radius:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .drag-handle:active{cursor:grabbing;background:#efe7d2}
+  section.dragging{opacity:.88;box-shadow:0 10px 28px rgba(60,50,20,.28);position:relative;z-index:5;transform:scale(1.012)}
+  body.reordenando{user-select:none;-webkit-user-select:none}
+  .reset-orden{background:none;color:var(--accent2);border:none;padding:.2rem .4rem;font-size:.8rem;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -487,7 +492,7 @@
   <div id="commentList"></div>
 </section>
 
-<p class="edit-hint">✏️ Toca una cabecera para plegar o desplegar su sección.</p>
+<p class="edit-hint">✏️ Toca una cabecera para plegar o desplegar. Arrastra <strong>⠿</strong> para reordenar las secciones; el orden se guarda en este dispositivo. <button type="button" class="reset-orden" id="resetOrden">Restablecer orden</button></p>
 
 </main>
 <footer>Revisad precios y condiciones antes de comprar nada</footer>
@@ -681,6 +686,7 @@
       });
       document.querySelectorAll('.info-sec').forEach(function(el){el.remove();});
       activarPlegables(cont);
+      prepararReordenables();
       document.getElementById('infoEstado').textContent='';
     }).catch(function(){
       document.getElementById('infoEstado').textContent='Sin conexión: se muestra la información guardada en la página.';
@@ -962,7 +968,105 @@
     var h=sec.querySelector('h2');
     if(h)marcarNovedad(sec,h,NOVEDADES[tituloSeccion(h)]);
   });
+
+  // === Reordenar secciones arrastrando (dedo o ratón), orden guardado en el dispositivo ===
+  function claveSeccion(sec){
+    if(sec.id)return sec.id;
+    var h=sec.querySelector('h2');
+    return h?tituloSeccion(h):'';
+  }
+  function seccionesMovibles(){
+    return [].slice.call(document.querySelectorAll('main > section'));
+  }
+  function guardarOrden(){
+    save('orden-secciones',JSON.stringify(seccionesMovibles().map(claveSeccion)));
+  }
+  function aplicarOrdenGuardado(){
+    var orden=null;
+    try{orden=JSON.parse(load('orden-secciones')||'null');}catch(e){}
+    if(!orden||!orden.length)return;
+    var hint=document.querySelector('.edit-hint');
+    var secs=seccionesMovibles();
+    secs.sort(function(a,b){
+      var ia=orden.indexOf(claveSeccion(a)), ib=orden.indexOf(claveSeccion(b));
+      if(ia===-1&&ib===-1)return 0;
+      if(ia===-1)return 1;
+      if(ib===-1)return -1;
+      return ia-ib;
+    });
+    secs.forEach(function(sec){hint.parentNode.insertBefore(sec,hint);});
+  }
+  function prepararReordenables(){
+    // Unificar: las secciones cargadas de la hoja salen de #infoHoja a <main>,
+    // para poder mezclarlas con conversor, gastos, checklist y comentarios.
+    var cont=document.getElementById('infoHoja');
+    if(cont&&cont.children.length){
+      [].slice.call(cont.children).forEach(function(sec){
+        cont.parentNode.insertBefore(sec,cont);
+      });
+    }
+    seccionesMovibles().forEach(function(sec){
+      var h=sec.querySelector('h2');
+      if(!h||h.querySelector('.drag-handle'))return;
+      var asa=document.createElement('span');
+      asa.className='drag-handle';
+      asa.textContent='⠿';
+      asa.title='Arrastra para reordenar';
+      asa.setAttribute('role','button');
+      asa.setAttribute('aria-label','Arrastrar para reordenar la sección');
+      h.appendChild(asa);
+      asa.addEventListener('click',function(ev){ev.stopPropagation();});
+      asa.addEventListener('pointerdown',function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        iniciarArrastre(sec,ev);
+      });
+    });
+    aplicarOrdenGuardado();
+  }
+  function iniciarArrastre(sec,ev){
+    var asa=ev.currentTarget;
+    var startY=ev.clientY;
+    var movido=false;
+    sec.classList.add('dragging');
+    document.body.classList.add('reordenando');
+    try{asa.setPointerCapture(ev.pointerId);}catch(e){}
+    function onMove(e){
+      if(Math.abs(e.clientY-startY)>4)movido=true;
+      // Autoscroll cerca de los bordes
+      if(e.clientY<70)window.scrollBy(0,-14);
+      else if(e.clientY>window.innerHeight-70)window.scrollBy(0,14);
+      var secs=seccionesMovibles().filter(function(x){return x!==sec;});
+      var destino=null,antes=true;
+      for(var i=0;i<secs.length;i++){
+        var r=secs[i].getBoundingClientRect();
+        if(e.clientY<r.top+r.height/2){destino=secs[i];antes=true;break;}
+      }
+      if(!destino&&secs.length){destino=secs[secs.length-1];antes=false;}
+      if(destino){
+        if(antes)destino.parentNode.insertBefore(sec,destino);
+        else destino.parentNode.insertBefore(sec,destino.nextSibling);
+      }
+    }
+    function onUp(){
+      asa.removeEventListener('pointermove',onMove);
+      asa.removeEventListener('pointerup',onUp);
+      asa.removeEventListener('pointercancel',onUp);
+      sec.classList.remove('dragging');
+      document.body.classList.remove('reordenando');
+      if(movido)guardarOrden();
+    }
+    asa.addEventListener('pointermove',onMove);
+    asa.addEventListener('pointerup',onUp);
+    asa.addEventListener('pointercancel',onUp);
+  }
+  var btnReset=document.getElementById('resetOrden');
+  if(btnReset)btnReset.addEventListener('click',function(){
+    try{localStorage.removeItem('colombia-grupo-orden-secciones');}catch(e){}
+    location.reload();
+  });
+
   activarPlegables(document);
+  prepararReordenables();
 })();
 </script>
 
