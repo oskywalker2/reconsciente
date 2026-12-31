@@ -20,7 +20,7 @@
   main{max-width:860px;margin:0 auto;padding:1.2rem 1rem 3rem}
   section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.3rem 1.4rem;margin:1.1rem 0;box-shadow:0 2px 10px rgba(60,50,20,.06)}
   h2{margin:.1rem 0 .8rem;font-size:1.35rem;color:var(--accent2)}
-  section>h2{cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+  section>h2{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
   section>h2::after{content:'▾';font-size:1rem;color:var(--accent);transition:transform .25s;flex:none}
   section.collapsed>h2{margin-bottom:.1rem}
   section.collapsed>h2::after{transform:rotate(-90deg)}
@@ -72,10 +72,12 @@
   section.subsec{margin:.9rem 0 .2rem;padding:1rem 1.1rem;background:#fbf6e7;box-shadow:none}
   section.subsec>h2{font-size:1.12rem}
   .nuevo{margin-left:auto;flex:none;width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);align-self:center}
-  .drag-handle{margin-left:auto;flex:none;cursor:grab;touch-action:none;color:var(--accent);font-size:1.15rem;line-height:1;padding:.35rem .45rem;border-radius:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-  .drag-handle:active{cursor:grabbing;background:#efe7d2}
-  section.dragging{opacity:.88;box-shadow:0 10px 28px rgba(60,50,20,.28);position:relative;z-index:5;transform:scale(1.012)}
-  body.reordenando{user-select:none;-webkit-user-select:none}
+  .drag-handle{margin-left:auto;flex:none;cursor:grab;touch-action:none;color:var(--accent);font-size:1.35rem;line-height:1;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:.2rem;border-radius:10px;background:#efe7d2;border:1px solid var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .drag-handle:active{cursor:grabbing;background:#e7dcbd}
+  section.dragging{opacity:.92;box-shadow:0 10px 28px rgba(60,50,20,.28);position:relative;z-index:5;will-change:transform}
+  section.drop-antes{box-shadow:0 -5px 0 var(--accent2),0 2px 10px rgba(60,50,20,.06)}
+  section.drop-despues{box-shadow:0 5px 0 var(--accent2),0 2px 10px rgba(60,50,20,.06)}
+  body.reordenando{user-select:none;-webkit-user-select:none;overscroll-behavior:none}
   .reset-orden{background:none;color:var(--accent2);border:none;padding:.2rem .4rem;font-size:.8rem;text-decoration:underline;cursor:pointer}
 </style>
 </head>
@@ -492,7 +494,7 @@
   <div id="commentList"></div>
 </section>
 
-<p class="edit-hint">✏️ Toca una cabecera para plegar o desplegar. Arrastra <strong>⠿</strong> para reordenar las secciones; el orden se guarda en este dispositivo. <button type="button" class="reset-orden" id="resetOrden">Restablecer orden</button></p>
+<p class="edit-hint">✏️ Toca una cabecera para plegar o desplegar. Para reordenar: mantén pulsado el título un instante y arrastra, o arrastra directamente <strong>⠿</strong>; el orden se guarda en este dispositivo. <button type="button" class="reset-orden" id="resetOrden">Restablecer orden</button></p>
 
 </main>
 <footer>Revisad precios y condiciones antes de comprar nada</footer>
@@ -996,6 +998,10 @@
     });
     secs.forEach(function(sec){hint.parentNode.insertBefore(sec,hint);});
   }
+  var arrastreActivo=null, suprimirClickHasta=0;
+  document.addEventListener('click',function(ev){
+    if(Date.now()<suprimirClickHasta){ev.preventDefault();ev.stopPropagation();}
+  },true);
   function prepararReordenables(){
     // Unificar: las secciones cargadas de la hoja salen de #infoHoja a <main>,
     // para poder mezclarlas con conversor, gastos, checklist y comentarios.
@@ -1007,57 +1013,145 @@
     }
     seccionesMovibles().forEach(function(sec){
       var h=sec.querySelector('h2');
-      if(!h||h.querySelector('.drag-handle'))return;
+      if(!h||h.dataset.reordenable)return;
+      h.dataset.reordenable='1';
       var asa=document.createElement('span');
       asa.className='drag-handle';
-      asa.textContent='⠿';
+      asa.textContent='\u28ff';
       asa.title='Arrastra para reordenar';
       asa.setAttribute('role','button');
       asa.setAttribute('aria-label','Arrastrar para reordenar la sección');
       h.appendChild(asa);
       asa.addEventListener('click',function(ev){ev.stopPropagation();});
-      asa.addEventListener('pointerdown',function(ev){
+      // Asa: arrastre inmediato. En iPhone manda touch (Safari); pointer para ratón/lápiz.
+      asa.addEventListener('touchstart',function(ev){
         ev.preventDefault();ev.stopPropagation();
-        iniciarArrastre(sec,ev);
+        iniciarArrastre(sec,ev.touches[0].clientY);
+      },{passive:false});
+      asa.addEventListener('pointerdown',function(ev){
+        if(ev.pointerType==='touch')return;
+        ev.preventDefault();ev.stopPropagation();
+        iniciarArrastre(sec,ev.clientY);
+      });
+      // Título: pulsación larga (sin mover) y luego arrastrar. Toque corto = plegar.
+      var timer=null,px=0,py=0,ultimoY=0;
+      function cancelarPulsacion(){
+        if(timer)clearTimeout(timer);
+        timer=null;
+        window.removeEventListener('touchmove',vigilarTouch);
+        window.removeEventListener('touchend',cancelarPulsacion);
+        window.removeEventListener('touchcancel',cancelarPulsacion);
+        window.removeEventListener('pointermove',vigilarPointer);
+        window.removeEventListener('pointerup',cancelarPulsacion);
+        window.removeEventListener('pointercancel',cancelarPulsacion);
+      }
+      function vigilar(x,y){
+        ultimoY=y;
+        if(Math.abs(x-px)>12||Math.abs(y-py)>12)cancelarPulsacion();
+      }
+      function vigilarTouch(ev){var t=ev.touches[0];if(t)vigilar(t.clientX,t.clientY);}
+      function vigilarPointer(ev){if(ev.pointerType!=='touch')vigilar(ev.clientX,ev.clientY);}
+      function programarPulsacion(x,y){
+        cancelarPulsacion();
+        px=x;py=y;ultimoY=y;
+        timer=setTimeout(function(){
+          timer=null;
+          cancelarPulsacion();
+          iniciarArrastre(sec,ultimoY);
+        },380);
+        window.addEventListener('touchmove',vigilarTouch,{passive:true});
+        window.addEventListener('touchend',cancelarPulsacion);
+        window.addEventListener('touchcancel',cancelarPulsacion);
+        window.addEventListener('pointermove',vigilarPointer);
+        window.addEventListener('pointerup',cancelarPulsacion);
+        window.addEventListener('pointercancel',cancelarPulsacion);
+      }
+      h.addEventListener('touchstart',function(ev){
+        if(ev.target.closest&&ev.target.closest('.drag-handle'))return;
+        var t=ev.touches[0];
+        programarPulsacion(t.clientX,t.clientY);
+      },{passive:true});
+      h.addEventListener('pointerdown',function(ev){
+        if(ev.pointerType==='touch')return;
+        if(ev.target.closest&&ev.target.closest('.drag-handle'))return;
+        programarPulsacion(ev.clientX,ev.clientY);
       });
     });
     aplicarOrdenGuardado();
   }
-  function iniciarArrastre(sec,ev){
-    var asa=ev.currentTarget;
-    var startY=ev.clientY;
+  function iniciarArrastre(sec,clientYInicial){
+    if(arrastreActivo)return;
+    arrastreActivo=sec;
+    var startDocY=clientYInicial+window.scrollY;
+    var ultimoClientY=clientYInicial;
     var movido=false;
+    // Posiciones originales en coordenadas del documento: no se toca el DOM
+    // durante el arrastre (mover el nodo cancela el toque en Safari/iOS);
+    // la sección sigue al dedo con transform y se inserta una sola vez al soltar.
+    var otros=seccionesMovibles().filter(function(x){return x!==sec;}).map(function(x){
+      var r=x.getBoundingClientRect();
+      return {sec:x,mitad:r.top+window.scrollY+r.height/2};
+    });
+    var destino=null;
     sec.classList.add('dragging');
     document.body.classList.add('reordenando');
-    try{asa.setPointerCapture(ev.pointerId);}catch(e){}
-    function onMove(e){
-      if(Math.abs(e.clientY-startY)>4)movido=true;
-      // Autoscroll cerca de los bordes
-      if(e.clientY<70)window.scrollBy(0,-14);
-      else if(e.clientY>window.innerHeight-70)window.scrollBy(0,14);
-      var secs=seccionesMovibles().filter(function(x){return x!==sec;});
-      var destino=null,antes=true;
-      for(var i=0;i<secs.length;i++){
-        var r=secs[i].getBoundingClientRect();
-        if(e.clientY<r.top+r.height/2){destino=secs[i];antes=true;break;}
+    suprimirClickHasta=Date.now()+600;
+    function pintar(){
+      var docY=ultimoClientY+window.scrollY;
+      sec.style.transform='translateY('+(docY-startDocY)+'px)';
+      destino=null;
+      for(var i=0;i<otros.length;i++){
+        if(docY<otros[i].mitad){destino={sec:otros[i].sec,antes:true};break;}
       }
-      if(!destino&&secs.length){destino=secs[secs.length-1];antes=false;}
-      if(destino){
-        if(antes)destino.parentNode.insertBefore(sec,destino);
-        else destino.parentNode.insertBefore(sec,destino.nextSibling);
-      }
+      if(!destino&&otros.length)destino={sec:otros[otros.length-1].sec,antes:false};
+      otros.forEach(function(o){o.sec.classList.remove('drop-antes','drop-despues');});
+      if(destino&&movido)destino.sec.classList.add(destino.antes?'drop-antes':'drop-despues');
     }
-    function onUp(){
-      asa.removeEventListener('pointermove',onMove);
-      asa.removeEventListener('pointerup',onUp);
-      asa.removeEventListener('pointercancel',onUp);
+    function moverA(clientY){
+      ultimoClientY=clientY;
+      if(Math.abs(clientY+window.scrollY-startDocY)>4)movido=true;
+      pintar();
+    }
+    function onTouchMove(ev){
+      ev.preventDefault();
+      var t=ev.touches[0];
+      if(t)moverA(t.clientY);
+    }
+    function onPointerMove(ev){
+      if(ev.pointerType==='touch')return;
+      moverA(ev.clientY);
+    }
+    var autoScroll=setInterval(function(){
+      if(ultimoClientY<70){window.scrollBy(0,-12);pintar();}
+      else if(ultimoClientY>window.innerHeight-70){window.scrollBy(0,12);pintar();}
+    },50);
+    function finalizar(){
+      clearInterval(autoScroll);
+      window.removeEventListener('touchmove',onTouchMove);
+      window.removeEventListener('touchend',finalizar);
+      window.removeEventListener('touchcancel',finalizar);
+      window.removeEventListener('pointermove',onPointerMove);
+      window.removeEventListener('pointerup',finalizar);
+      window.removeEventListener('pointercancel',finalizar);
+      otros.forEach(function(o){o.sec.classList.remove('drop-antes','drop-despues');});
+      sec.style.transform='';
       sec.classList.remove('dragging');
       document.body.classList.remove('reordenando');
-      if(movido)guardarOrden();
+      arrastreActivo=null;
+      suprimirClickHasta=Date.now()+500;
+      if(movido&&destino){
+        if(destino.antes)destino.sec.parentNode.insertBefore(sec,destino.sec);
+        else destino.sec.parentNode.insertBefore(sec,destino.sec.nextSibling);
+        guardarOrden();
+      }
     }
-    asa.addEventListener('pointermove',onMove);
-    asa.addEventListener('pointerup',onUp);
-    asa.addEventListener('pointercancel',onUp);
+    window.addEventListener('touchmove',onTouchMove,{passive:false});
+    window.addEventListener('touchend',finalizar);
+    window.addEventListener('touchcancel',finalizar);
+    window.addEventListener('pointermove',onPointerMove);
+    window.addEventListener('pointerup',finalizar);
+    window.addEventListener('pointercancel',finalizar);
+    pintar();
   }
   var btnReset=document.getElementById('resetOrden');
   if(btnReset)btnReset.addEventListener('click',function(){
